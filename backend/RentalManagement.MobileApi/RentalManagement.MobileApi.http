@@ -1,0 +1,6 @@
+@RentalManagement.MobileApi_HostAddress = http://localhost:5108
+
+GET {{RentalManagement.MobileApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
