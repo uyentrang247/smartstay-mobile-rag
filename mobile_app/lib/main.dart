@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'app.dart';
+import 'core/session/session_store.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const RentalManagementApp());
+  final session = SessionStore();
+  await session.restore();
+  runApp(RentalManagementApp(session: session));
 }

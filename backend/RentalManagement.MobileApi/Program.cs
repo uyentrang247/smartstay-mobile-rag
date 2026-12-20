@@ -2,6 +2,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Microsoft.EntityFrameworkCore;
+using RentalManagement.MobileApi.Data;
 using RentalManagement.MobileApi.Common;
 using RentalManagement.MobileApi.Middleware;
 using RentalManagement.MobileApi.Rag.Data;
@@ -10,6 +12,8 @@ using RentalManagement.MobileApi.Rag.Services;
 using RentalManagement.MobileApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(
+    builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=rental_mobile.db"));
 
 var jwtSettings = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>() ?? new JwtSettings();
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection(JwtSettings.SectionName));
@@ -52,6 +56,9 @@ builder.Services.AddScoped<IActiveContractChecker, SqliteActiveContractChecker>(
 builder.Services.Configure<RagOptions>(builder.Configuration.GetSection(RagOptions.SectionName));
 builder.Services.Configure<OllamaOptions>(builder.Configuration.GetSection(OllamaOptions.SectionName));
 builder.Services.AddSingleton<RagVectorStore>();
+builder.Services.AddScoped<HybridRetriever>();
+builder.Services.AddScoped<NotificationService>();
+builder.Services.AddHttpClient<RerankerService>();
 builder.Services.AddHttpClient<IEmbeddingClient, OllamaEmbeddingClient>((sp, client) =>
 {
     var ollama = builder.Configuration.GetSection(OllamaOptions.SectionName).Get<OllamaOptions>() ?? new OllamaOptions();
@@ -91,6 +98,11 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    await AppDbSeeder.SeedDevelopmentAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+}
 
 app.UseMiddleware<ApiExceptionMiddleware>();
 
