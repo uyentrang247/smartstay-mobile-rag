@@ -56,6 +56,14 @@ builder.Services.AddScoped<IActiveContractChecker, SqliteActiveContractChecker>(
 builder.Services.Configure<RagOptions>(builder.Configuration.GetSection(RagOptions.SectionName));
 builder.Services.Configure<OllamaOptions>(builder.Configuration.GetSection(OllamaOptions.SectionName));
 builder.Services.AddSingleton<RagVectorStore>();
+builder.Services.AddSingleton<DocumentExtractor>();
+builder.Services.AddSingleton<TextChunker>();
+builder.Services.AddHttpClient<AgenticChunker>((sp, client) =>
+{
+    var ollama = builder.Configuration.GetSection(OllamaOptions.SectionName).Get<OllamaOptions>() ?? new OllamaOptions();
+    client.Timeout = TimeSpan.FromSeconds(Math.Clamp(ollama.TimeoutSeconds, 10, 300));
+});
+builder.Services.AddScoped<DocumentIngestionService>();
 builder.Services.AddScoped<HybridRetriever>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddHttpClient<RerankerService>();
