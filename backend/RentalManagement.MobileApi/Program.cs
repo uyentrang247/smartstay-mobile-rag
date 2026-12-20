@@ -4,6 +4,9 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using RentalManagement.MobileApi.Common;
 using RentalManagement.MobileApi.Middleware;
+using RentalManagement.MobileApi.Rag.Data;
+using RentalManagement.MobileApi.Rag.Models;
+using RentalManagement.MobileApi.Rag.Services;
 using RentalManagement.MobileApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -45,6 +48,15 @@ builder.Services
 
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<IActiveContractChecker, SqliteActiveContractChecker>();
+
+builder.Services.Configure<RagOptions>(builder.Configuration.GetSection(RagOptions.SectionName));
+builder.Services.Configure<OllamaOptions>(builder.Configuration.GetSection(OllamaOptions.SectionName));
+builder.Services.AddSingleton<RagVectorStore>();
+builder.Services.AddHttpClient<IEmbeddingClient, OllamaEmbeddingClient>((sp, client) =>
+{
+    var ollama = builder.Configuration.GetSection(OllamaOptions.SectionName).Get<OllamaOptions>() ?? new OllamaOptions();
+    client.Timeout = TimeSpan.FromSeconds(Math.Clamp(ollama.TimeoutSeconds, 10, 300));
+});
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
