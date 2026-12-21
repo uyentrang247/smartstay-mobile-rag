@@ -122,6 +122,11 @@ public class RagQaTests : IDisposable
     [Fact]
     public async Task CompositeLlmClient_FallsBackFromGeminiToOllama_AndStripsThinkTags()
     {
+        var nvidiaUnconfigured = new NvidiaLlmClient(
+            new HttpClient(new StubHttpMessageHandler(_ => throw new InvalidOperationException("Should not call NVIDIA without key"))),
+            Options.Create(new NvidiaOptions { ApiKey = "" }),
+            NullLogger<NvidiaLlmClient>.Instance);
+
         var geminiFail = new GeminiLlmClient(
             new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError))),
             Options.Create(new GeminiOptions { ApiKey = "fake-key", Model = "gemini-2.5-flash-lite" }),
@@ -139,6 +144,7 @@ public class RagQaTests : IDisposable
             NullLogger<OllamaLlmClient>.Instance);
 
         var composite = new CompositeLlmClient(
+            nvidiaUnconfigured,
             geminiFail,
             ollamaOk,
             Options.Create(new LlmOptions { Provider = "Auto" }),
@@ -149,6 +155,92 @@ public class RagQaTests : IDisposable
         Assert.StartsWith("Ollama:", result.Provider);
         Assert.Equal("Cổng đóng lúc 23h00.", result.Text);
         Assert.DoesNotContain("<think>", result.Text);
+    }
+
+    [Fact]
+    public async Task NvidiaLlmClient_ParsesChatCompletion_AndAutoPrefersNvidiaOverGemini()
+    {
+        var geminiCalls = 0;
+        var ollamaCalls = 0;
+
+        var nvidiaOk = new NvidiaLlmClient(
+            new HttpClient(new StubHttpMessageHandler(req =>
+            {
+                Assert.Equal(HttpMethod.Post, req.Method);
+                Assert.Equal("Bearer", req.Headers.Authorization?.Scheme);
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        """{"choices":[{"message":{"content":"<think>check</think>\nGiá điện là 3.500đ/kWh."}}]}""",
+                        Encoding.UTF8,
+                        "application/json")
+                };
+            })),
+            Options.Create(new NvidiaOptions
+            {
+                ApiKey = "nvapi-test-key",
+                Model = "nvidia/nemotron-3.5-lightning-30b-a3b",
+                BaseUrl = "https://integrate.api.nvidia.com/v1/"
+            }),
+            NullLogger<NvidiaLlmClient>.Instance);
+
+        var geminiOk = new GeminiLlmClient(
+            new HttpClient(new StubHttpMessageHandler(_ =>
+            {
+                geminiCalls++;
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        """{"candidates":[{"content":{"parts":[{"text":"Từ Gemini"}]}}]}""",
+                        Encoding.UTF8,
+                        "application/json")
+                };
+            })),
+            Options.Create(new GeminiOptions { ApiKey = "gemini-key", Model = "gemini-2.5-flash-lite" }),
+            NullLogger<GeminiLlmClient>.Instance);
+
+        var ollamaUnused = new OllamaLlmClient(
+            new HttpClient(new StubHttpMessageHandler(_ =>
+            {
+                ollamaCalls++;
+                return new HttpResponseMessage(HttpStatusCode.InternalServerError);
+            })),
+            Options.Create(new OllamaOptions()),
+            NullLogger<OllamaLlmClient>.Instance);
+
+        var autoPreferNvidia = new CompositeLlmClient(
+            nvidiaOk,
+            geminiOk,
+            ollamaUnused,
+            Options.Create(new LlmOptions { Provider = "Auto" }),
+            NullLogger<CompositeLlmClient>.Instance);
+
+        var nvidiaResult = await autoPreferNvidia.GenerateAsync("sys", "user");
+        Assert.True(nvidiaResult.Success);
+        Assert.StartsWith("NVIDIA:", nvidiaResult.Provider);
+        Assert.Equal("Giá điện là 3.500đ/kWh.", nvidiaResult.Text);
+        Assert.Equal(0, geminiCalls);
+        Assert.Equal(0, ollamaCalls);
+
+        // Khi NVIDIA lỗi -> Auto tự rơi về Gemini
+        var nvidiaFail = new NvidiaLlmClient(
+            new HttpClient(new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.TooManyRequests))),
+            Options.Create(new NvidiaOptions { ApiKey = "nvapi-test-key" }),
+            NullLogger<NvidiaLlmClient>.Instance);
+
+        var autoFallbackGemini = new CompositeLlmClient(
+            nvidiaFail,
+            geminiOk,
+            ollamaUnused,
+            Options.Create(new LlmOptions { Provider = "Auto" }),
+            NullLogger<CompositeLlmClient>.Instance);
+
+        var geminiResult = await autoFallbackGemini.GenerateAsync("sys", "user");
+        Assert.True(geminiResult.Success);
+        Assert.StartsWith("Gemini:", geminiResult.Provider);
+        Assert.Equal("Từ Gemini", geminiResult.Text);
+        Assert.Equal(1, geminiCalls);
+        Assert.Equal(0, ollamaCalls);
     }
 
     [Fact]
