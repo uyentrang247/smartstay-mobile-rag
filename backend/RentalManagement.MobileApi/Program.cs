@@ -66,6 +66,10 @@ builder.Services.AddHttpClient<AgenticChunker>((sp, client) =>
 builder.Services.AddScoped<DocumentIngestionService>();
 builder.Services.AddScoped<HybridRetriever>();
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddSingleton<CccdStorageService>();
+builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+builder.Services.AddScoped<EmailService>();
+builder.Services.AddScoped<ContractService>();
 builder.Services.AddHttpClient<RerankerService>();
 builder.Services.AddHttpClient<IEmbeddingClient, OllamaEmbeddingClient>((sp, client) =>
 {
