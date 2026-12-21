@@ -1,0 +1,151 @@
+import 'package:flutter/foundation.dart';
+
+import '../../../core/services/voice_service.dart';
+import '../models/chat_models.dart';
+import '../repositories/chat_repository.dart';
+
+class ChatViewModel extends ChangeNotifier {
+  ChatViewModel(this._repository, this._voiceService);
+
+  final ChatRepository _repository;
+  final VoiceService _voiceService;
+
+  static const List<String> defaultSuggestions = [
+    'Giờ đóng cổng là mấy giờ?',
+    'Giá điện nước và phí dịch vụ?',
+    'Tôi đang ở phòng nào?',
+  ];
+
+  final List<ChatTurn> _turns = [];
+  bool _isLoading = false;
+  bool _isSending = false;
+  bool _isListening = false;
+  String? _errorMessage;
+  String? _voiceNotice;
+  List<String> _suggestedFollowUps = List<String>.from(defaultSuggestions);
+
+  List<ChatTurn> get turns => List.unmodifiable(_turns);
+  bool get isLoading => _isLoading;
+  bool get isSending => _isSending;
+  bool get isListening => _isListening;
+  String? get errorMessage => _errorMessage;
+  String? get voiceNotice => _voiceNotice;
+  List<String> get suggestedFollowUps => List.unmodifiable(_suggestedFollowUps);
+
+  Future<void> loadHistory() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final items = await _repository.getHistory();
+      _turns
+        ..clear()
+        ..addAll(items.reversed);
+    } catch (e) {
+      _errorMessage = _cleanMessage(e);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> sendQuestion(String rawText) async {
+    final question = rawText.trim();
+    if (question.isEmpty || _isSending) return false;
+
+    final previousQuestion = _turns.isNotEmpty ? _turns.last.question : null;
+    _isSending = true;
+    _errorMessage = null;
+    _voiceNotice = null;
+    notifyListeners();
+
+    try {
+      final response = await _repository.ask(
+        question: question,
+        previousQuestion: previousQuestion,
+      );
+      _turns.add(
+        ChatTurn(
+          id: DateTime.now().microsecondsSinceEpoch,
+          question: question,
+          answer: response.answer,
+          provider: response.provider,
+          latencyMs: response.latencyMs,
+          cacheHit: response.cacheHit,
+          isGrounded: response.isGrounded,
+          citations: response.citations,
+          createdAt: DateTime.now(),
+        ),
+      );
+      if (response.suggestedFollowUps.isNotEmpty) {
+        _suggestedFollowUps = response.suggestedFollowUps;
+      }
+      return true;
+    } catch (e) {
+      _errorMessage = _cleanMessage(e);
+      return false;
+    } finally {
+      _isSending = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> clearConversation() async {
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      await _repository.clearHistory();
+      _turns.clear();
+      _suggestedFollowUps = List<String>.from(defaultSuggestions);
+    } catch (e) {
+      _errorMessage = _cleanMessage(e);
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  Future<void> toggleVoiceListening(
+    void Function(String recognizedText) onRecognized,
+  ) async {
+    if (_isListening) {
+      await _voiceService.stopListening();
+      _isListening = false;
+      notifyListeners();
+      return;
+    }
+
+    _voiceNotice = null;
+    _isListening = true;
+    notifyListeners();
+
+    final started = await _voiceService.startListening(
+      onResult: onRecognized,
+      onError: (message) {
+        _isListening = false;
+        _voiceNotice = message;
+        notifyListeners();
+      },
+      onDone: () {
+        if (_isListening) {
+          _isListening = false;
+          notifyListeners();
+        }
+      },
+    );
+
+    if (!started) {
+      _isListening = false;
+      notifyListeners();
+    }
+  }
+
+  void dismissVoiceNotice() {
+    if (_voiceNotice == null) return;
+    _voiceNotice = null;
+    notifyListeners();
+  }
+
+  String _cleanMessage(Object error) =>
+      error.toString().replaceFirst('Exception: ', '').trim();
+}
