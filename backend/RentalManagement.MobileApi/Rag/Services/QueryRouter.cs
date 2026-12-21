@@ -26,7 +26,7 @@ public class QueryRouter
     ];
 
     private static readonly Regex GreetingRegex = new(
-        @"^(?:xin\s+chào|chào(?:\s+bạn|\s+bot|\s+ad|\s+chủ\s+trọ)?|hello|hi|hey|alo|cảm\s+ơn(?:\s+nhiều|\s+nha|\s+bạn|\s+bot)?|thanks|thank\s+you|tạm\s+biệt|bye|ok(?:e|ay)?|ừ|vâng)[\!\.\?\s]*$",
+        @"^(?:(?:xin\s+)?chào(?:\s+bạn|\s+bot|\s+ad|\s+chủ\s+trọ)?|hello|hi|hey|alo|cảm\s+ơn(?:\s+nhiều|\s+nha|\s+bạn|\s+bot)?|thanks|thank\s+you|tạm\s+biệt|bye|ok(?:e|ay)?|ừ|vâng)[\!\.\?\s]*$",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     private static readonly string[] PersonalRoomPatterns =
