@@ -155,7 +155,7 @@ class _RoomManagementViewState extends State<RoomManagementView> {
                                           width: 56,
                                           height: 56,
                                           fit: BoxFit.cover,
-                                          errorBuilder: (_, __, ___) =>
+                                          errorBuilder: (_, _, _) =>
                                               const Icon(Icons.meeting_room, size: 36),
                                         ),
                                       )

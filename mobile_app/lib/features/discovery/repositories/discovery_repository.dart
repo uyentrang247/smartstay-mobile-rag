@@ -93,11 +93,11 @@ class DiscoveryRepository {
       ApiEndpoints.rooms,
       queryParameters: {
         'status': 'AVAILABLE',
-        if (hostelId != null) 'hostelId': hostelId,
-        if (minRent != null) 'minRent': minRent,
-        if (maxRent != null) 'maxRent': maxRent,
-        if (floor != null) 'floor': floor,
-        if (minCapacity != null) 'minCapacity': minCapacity,
+        'hostelId': ?hostelId,
+        'minRent': ?minRent,
+        'maxRent': ?maxRent,
+        'floor': ?floor,
+        'minCapacity': ?minCapacity,
       },
     );
     final list = (res.data['data'] as List<dynamic>? ?? []);
