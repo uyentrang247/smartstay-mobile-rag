@@ -296,6 +296,7 @@ void main() {
       final router = createAppRouter(session);
       await tester.pumpWidget(
         MultiProvider(
+          key: UniqueKey(),
           providers: [
             ChangeNotifierProvider.value(value: session),
             ChangeNotifierProvider(
@@ -309,7 +310,8 @@ void main() {
         ),
       );
       router.go(target);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump();
       final loc = router.routerDelegate.currentConfiguration.uri.toString();
       router.dispose();
       return loc;
@@ -334,5 +336,9 @@ void main() {
     final landlord = _TestSessionStore(
         testToken: 'tok', testRole: 'LANDLORD', testActiveContract: false);
     expect(await resolveRoute(landlord, '/chat'), '/');
+
+    // Dọn pending timer của request HTTP giả sau khi redirect về /
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 2));
   });
 }

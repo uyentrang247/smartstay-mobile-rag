@@ -6,6 +6,10 @@ import 'core/network/api_client.dart';
 import 'core/router/app_router.dart';
 import 'features/auth/repositories/auth_repository.dart';
 import 'features/auth/viewmodels/auth_viewmodel.dart';
+import 'features/discovery/repositories/discovery_repository.dart';
+import 'features/discovery/viewmodels/discovery_viewmodel.dart';
+import 'features/hostel_management/repositories/hostel_management_repository.dart';
+import 'features/hostel_management/viewmodels/hostel_management_viewmodel.dart';
 
 class RentalManagementApp extends StatefulWidget {
   const RentalManagementApp({super.key, required this.session});
@@ -25,6 +29,10 @@ class _RentalManagementAppState extends State<RentalManagementApp> {
     return MultiProvider(providers: [
       ChangeNotifierProvider.value(value: widget.session),
       ChangeNotifierProvider(create: (_) => AuthViewModel(AuthRepository(api), widget.session)),
+      ChangeNotifierProvider(create: (_) => DiscoveryViewModel(DiscoveryRepository(api))),
+      ChangeNotifierProvider(
+        create: (_) => HostelManagementViewModel(HostelManagementRepository(api)),
+      ),
     ], child: MaterialApp.router(
       title: 'Quản Lý Phòng Trọ AI',
       debugShowCheckedModeBanner: false,
