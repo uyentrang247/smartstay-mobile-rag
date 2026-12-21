@@ -2,6 +2,19 @@ using System.ComponentModel.DataAnnotations;
 
 namespace RentalManagement.MobileApi.Rag.Models;
 
+public class NvidiaOptions
+{
+    public const string SectionName = "Nvidia";
+
+    public string ApiKey { get; set; } = string.Empty;
+    public string Model { get; set; } = "nvidia/nemotron-3.5-lightning-30b-a3b";
+    public string BaseUrl { get; set; } = "https://integrate.api.nvidia.com/v1/";
+    public bool EnableThinking { get; set; }
+    public int ReasoningBudget { get; set; } = 512;
+    public int MaxOutputTokens { get; set; } = 1024;
+    public int TimeoutSeconds { get; set; } = 25;
+}
+
 public class GeminiOptions
 {
     public const string SectionName = "Gemini";
@@ -16,7 +29,7 @@ public class LlmOptions
 {
     public const string SectionName = "Llm";
 
-    /// <summary>Auto (Gemini -> Ollama fallback), Gemini, hoặc Ollama.</summary>
+    /// <summary>Auto (NVIDIA -> Gemini -> Ollama), Nvidia, Gemini, hoặc Ollama.</summary>
     public string Provider { get; set; } = "Auto";
 }
 

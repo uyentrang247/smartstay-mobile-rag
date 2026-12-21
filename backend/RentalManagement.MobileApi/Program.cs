@@ -57,6 +57,7 @@ builder.Services.AddScoped<HostelService>();
 builder.Services.AddScoped<RoomService>();
 builder.Services.Configure<RagOptions>(builder.Configuration.GetSection(RagOptions.SectionName));
 builder.Services.Configure<OllamaOptions>(builder.Configuration.GetSection(OllamaOptions.SectionName));
+builder.Services.Configure<NvidiaOptions>(builder.Configuration.GetSection(NvidiaOptions.SectionName));
 builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection(GeminiOptions.SectionName));
 builder.Services.Configure<LlmOptions>(builder.Configuration.GetSection(LlmOptions.SectionName));
 builder.Services.AddSingleton<RagVectorStore>();
@@ -68,6 +69,11 @@ builder.Services.AddHttpClient<AgenticChunker>((sp, client) =>
 {
     var ollama = builder.Configuration.GetSection(OllamaOptions.SectionName).Get<OllamaOptions>() ?? new OllamaOptions();
     client.Timeout = TimeSpan.FromSeconds(Math.Clamp(ollama.TimeoutSeconds, 10, 300));
+});
+builder.Services.AddHttpClient<NvidiaLlmClient>((sp, client) =>
+{
+    var nvidia = builder.Configuration.GetSection(NvidiaOptions.SectionName).Get<NvidiaOptions>() ?? new NvidiaOptions();
+    client.Timeout = TimeSpan.FromSeconds(Math.Clamp(nvidia.TimeoutSeconds, 5, 120));
 });
 builder.Services.AddHttpClient<GeminiLlmClient>((sp, client) =>
 {
