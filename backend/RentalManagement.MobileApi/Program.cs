@@ -52,7 +52,9 @@ builder.Services
 
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<IActiveContractChecker, SqliteActiveContractChecker>();
-
+builder.Services.AddScoped<IFileStorageService, FileStorageService>();
+builder.Services.AddScoped<HostelService>();
+builder.Services.AddScoped<RoomService>();
 builder.Services.Configure<RagOptions>(builder.Configuration.GetSection(RagOptions.SectionName));
 builder.Services.Configure<OllamaOptions>(builder.Configuration.GetSection(OllamaOptions.SectionName));
 builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection(GeminiOptions.SectionName));
