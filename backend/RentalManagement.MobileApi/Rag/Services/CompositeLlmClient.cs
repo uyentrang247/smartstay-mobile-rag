@@ -4,12 +4,14 @@ using RentalManagement.MobileApi.Rag.Models;
 namespace RentalManagement.MobileApi.Rag.Services;
 
 /// <summary>
-/// Dual LLM router theo cấu hình Llm:Provider:
+/// Multi-Provider LLM router theo cấu hình Llm:Provider:
+/// - Nvidia: chỉ gọi NVIDIA NIM.
 /// - Gemini: chỉ gọi Gemini.
-/// - Ollama: chỉ gọi Ollama.
-/// - Auto (mặc định): ưu tiên Gemini, nếu thất bại hoặc thiếu API key thì tự fallback sang Ollama.
+/// - Ollama: chỉ gọi Ollama local.
+/// - Auto (mặc định): ưu tiên NVIDIA NIM -> fallback Gemini -> fallback Ollama local.
 /// </summary>
 public class CompositeLlmClient(
+    NvidiaLlmClient nvidiaClient,
     GeminiLlmClient geminiClient,
     OllamaLlmClient ollamaClient,
     IOptions<LlmOptions> options,
@@ -25,12 +27,20 @@ public class CompositeLlmClient(
         CancellationToken cancellationToken = default)
     {
         var mode = ProviderName.ToLowerInvariant();
+        if (mode == "nvidia")
+            return await nvidiaClient.GenerateAsync(systemPrompt, userPrompt, cancellationToken);
+
         if (mode == "gemini")
             return await geminiClient.GenerateAsync(systemPrompt, userPrompt, cancellationToken);
 
         if (mode == "ollama")
             return await ollamaClient.GenerateAsync(systemPrompt, userPrompt, cancellationToken);
 
+        var nvidiaResult = await nvidiaClient.GenerateAsync(systemPrompt, userPrompt, cancellationToken);
+        if (nvidiaResult.Success)
+            return nvidiaResult;
+
+        logger.LogWarning("NVIDIA unavailable ({Reason}); falling back to Gemini.", nvidiaResult.Error);
         var geminiResult = await geminiClient.GenerateAsync(systemPrompt, userPrompt, cancellationToken);
         if (geminiResult.Success)
             return geminiResult;
