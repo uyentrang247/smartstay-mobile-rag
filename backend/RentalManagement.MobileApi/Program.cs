@@ -89,6 +89,7 @@ builder.Services.AddScoped<ILlmGenerator, CompositeLlmClient>();
 builder.Services.AddScoped<DocumentIngestionService>();
 builder.Services.AddScoped<HybridRetriever>();
 builder.Services.AddScoped<RagAskService>();
+builder.Services.AddScoped<RagEvaluationService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddSingleton<CccdStorageService>();
 builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();

@@ -16,4 +16,9 @@
     <PackageReference Include="UglyToad.PdfPig" Version="1.7.0-custom-5" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="Rag\Knowledge\golden-dataset.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Rag\Knowledge\*.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
