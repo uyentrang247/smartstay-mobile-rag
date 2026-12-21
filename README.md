@@ -1,6 +1,6 @@
 # SmartStay — Ứng dụng Mobile Quản lý Phòng trọ tích hợp Chatbot AI (Hybrid RAG)
 
-> **Kiến trúc:** Flutter (Feature-First MVVM + `async/await`) · ASP.NET Core 8 Monolith (1 DB SQLite + FTS5) · Redis Cache · Hybrid RAG (Structure-Aware & Agentic Chunking + `bge-m3` + FTS5 RRF + Reranker + Dual LLM Gemini/Ollama + AnswerVerifier)
+> **Kiến trúc:** Flutter (Feature-First MVVM + `async/await`) · ASP.NET Core 8 Monolith (1 DB SQLite + FTS5) · Redis Cache · Hybrid RAG (Structure-Aware & Agentic Chunking + `bge-m3` + FTS5 RRF + Reranker + Multi-Provider LLM NVIDIA/Gemini/Ollama + AnswerVerifier)
 
 ## 1. Cấu trúc thư mục chuẩn (Monorepo)
 
@@ -84,7 +84,12 @@ docker compose up -d
 # 2. Chạy Backend API (.NET 8)
 cd backend/RentalManagement.MobileApi
 dotnet user-secrets init
+
+# Cấu hình khóa API LLM (chế độ Llm:Provider=Auto tự ưu tiên: NVIDIA NIM -> Gemini -> Ollama local)
+..\..\tools\Set-NvidiaApiKey.ps1
+# Hoặc tùy chọn dùng Gemini:
 dotnet user-secrets set "Gemini:ApiKey" "<YOUR_KEY>"
+
 dotnet run
 
 # 3. Chạy Flutter App (mặc định http://10.0.2.2:5000 cho Android Emulator)
