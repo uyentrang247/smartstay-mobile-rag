@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Data.Sqlite;
 using RentalManagement.MobileApi.Rag.Models;
@@ -96,6 +97,22 @@ public class RagVectorStore
 
             CREATE INDEX IF NOT EXISTS IX_RagUnanswered_Landlord
                 ON RagUnansweredQuestions(LandlordId, CreatedAt DESC);
+
+            CREATE TABLE IF NOT EXISTS RagChatHistory (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                LandlordId INTEGER NOT NULL,
+                TenantId INTEGER NOT NULL,
+                Question TEXT NOT NULL,
+                Answer TEXT NOT NULL,
+                Provider TEXT NOT NULL DEFAULT '',
+                LatencyMs INTEGER NOT NULL DEFAULT 0,
+                CacheHit INTEGER NOT NULL DEFAULT 0,
+                CitationsJson TEXT NOT NULL DEFAULT '[]',
+                CreatedAt TEXT NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS IX_RagChatHistory_Scope
+                ON RagChatHistory(LandlordId, TenantId, CreatedAt DESC);
             """;
         cmd.ExecuteNonQuery();
     }
@@ -614,6 +631,122 @@ public class RagVectorStore
             });
         }
         return list;
+    }
+
+    /// <summary>
+    /// Sinh khóa phiên bản nội quy tất định theo LandlordId (dùng cho Redis key rag:ans:{LandlordId}:{Version}:{Hash}).
+    /// </summary>
+    public string GetActivePolicyVersion(long landlordId)
+    {
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            SELECT COUNT(*), COALESCE(MAX(Id), 0), COALESCE(SUM(Version), 0)
+            FROM KnowledgeDocuments
+            WHERE LandlordId = $landlordId AND Status = 'ACTIVE';
+            """;
+        cmd.Parameters.AddWithValue("$landlordId", landlordId);
+
+        using var reader = cmd.ExecuteReader();
+        if (!reader.Read())
+            return "v0";
+
+        var count = reader.GetInt32(0);
+        if (count == 0)
+            return "v0";
+
+        var maxId = reader.GetInt64(1);
+        var versionSum = reader.GetInt64(2);
+        return $"v{count}-{maxId}-{versionSum}";
+    }
+
+    public long SaveChatTurn(
+        long landlordId,
+        long tenantId,
+        string question,
+        string answer,
+        string provider,
+        long latencyMs,
+        bool cacheHit,
+        IReadOnlyList<RagCitationDto> citations)
+    {
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            INSERT INTO RagChatHistory
+                (LandlordId, TenantId, Question, Answer, Provider, LatencyMs, CacheHit, CitationsJson, CreatedAt)
+            VALUES
+                ($landlordId, $tenantId, $question, $answer, $provider, $latencyMs, $cacheHit, $citationsJson, $createdAt);
+            SELECT last_insert_rowid();
+            """;
+        cmd.Parameters.AddWithValue("$landlordId", landlordId);
+        cmd.Parameters.AddWithValue("$tenantId", tenantId);
+        cmd.Parameters.AddWithValue("$question", question.Trim());
+        cmd.Parameters.AddWithValue("$answer", answer.Trim());
+        cmd.Parameters.AddWithValue("$provider", provider);
+        cmd.Parameters.AddWithValue("$latencyMs", Math.Max(0, latencyMs));
+        cmd.Parameters.AddWithValue("$cacheHit", cacheHit ? 1 : 0);
+        cmd.Parameters.AddWithValue("$citationsJson", JsonSerializer.Serialize(citations));
+        cmd.Parameters.AddWithValue("$createdAt", DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+        return (long)cmd.ExecuteScalar()!;
+    }
+
+    public List<ChatHistoryItemDto> GetChatHistory(long landlordId, long tenantId, int limit = 30)
+    {
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            SELECT Id, Question, Answer, Provider, LatencyMs, CacheHit, CitationsJson, CreatedAt
+            FROM RagChatHistory
+            WHERE LandlordId = $landlordId AND TenantId = $tenantId
+            ORDER BY CreatedAt DESC, Id DESC
+            LIMIT $limit;
+            """;
+        cmd.Parameters.AddWithValue("$landlordId", landlordId);
+        cmd.Parameters.AddWithValue("$tenantId", tenantId);
+        cmd.Parameters.AddWithValue("$limit", Math.Clamp(limit, 1, 100));
+
+        var list = new List<ChatHistoryItemDto>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            var citationsRaw = reader.GetString(6);
+            List<RagCitationDto> citations;
+            try
+            {
+                citations = JsonSerializer.Deserialize<List<RagCitationDto>>(citationsRaw) ?? [];
+            }
+            catch (JsonException)
+            {
+                citations = [];
+            }
+
+            list.Add(new ChatHistoryItemDto
+            {
+                Id = reader.GetInt64(0),
+                Question = reader.GetString(1),
+                Answer = reader.GetString(2),
+                Provider = reader.GetString(3),
+                LatencyMs = reader.GetInt64(4),
+                CacheHit = reader.GetInt32(5) == 1,
+                Citations = citations,
+                CreatedAt = DateTime.Parse(reader.GetString(7), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
+            });
+        }
+        return list;
+    }
+
+    public int ClearChatHistory(long landlordId, long tenantId)
+    {
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            DELETE FROM RagChatHistory
+            WHERE LandlordId = $landlordId AND TenantId = $tenantId;
+            """;
+        cmd.Parameters.AddWithValue("$landlordId", landlordId);
+        cmd.Parameters.AddWithValue("$tenantId", tenantId);
+        return cmd.ExecuteNonQuery();
     }
 
     public static byte[] SerializeEmbedding(float[] vector)

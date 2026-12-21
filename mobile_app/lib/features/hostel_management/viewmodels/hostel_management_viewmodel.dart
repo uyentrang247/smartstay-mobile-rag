@@ -14,6 +14,18 @@ class HostelManagementViewModel extends ChangeNotifier {
   bool isLoading = false;
   bool isSaving = false;
   String? errorMessage;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
 
   int get availableCount => rooms.where((r) => r.status == 'AVAILABLE').length;
   int get occupiedCount => rooms.where((r) => r.status == 'OCCUPIED').length;

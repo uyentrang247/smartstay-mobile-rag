@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/session/session_store.dart';
+import '../../discovery/repositories/discovery_repository.dart';
+import '../../discovery/viewmodels/discovery_viewmodel.dart';
 import '../../discovery/views/discovery_map_view.dart';
+import '../../hostel_management/repositories/hostel_management_repository.dart';
+import '../../hostel_management/viewmodels/hostel_management_viewmodel.dart';
 import '../../hostel_management/views/room_management_view.dart';
 
 class HomeView extends StatelessWidget {
@@ -21,11 +26,33 @@ class HomeView extends StatelessWidget {
 
     Widget body;
     if (isLandlord) {
-      body = const RoomManagementView();
+      final existing =
+          Provider.of<HostelManagementViewModel?>(context, listen: false);
+      body = existing != null
+          ? const RoomManagementView()
+          : ChangeNotifierProvider(
+              create: (ctx) => HostelManagementViewModel(
+                HostelManagementRepository(
+                  ApiClient(ctx.read<SessionStore>()),
+                ),
+              ),
+              child: const RoomManagementView(),
+            );
     } else if (isTenantWithContract) {
       body = const Center(child: Text('Trang chủ Khách thuê'));
     } else {
-      body = const DiscoveryMapView();
+      final existing =
+          Provider.of<DiscoveryViewModel?>(context, listen: false);
+      body = existing != null
+          ? const DiscoveryMapView()
+          : ChangeNotifierProvider(
+              create: (ctx) => DiscoveryViewModel(
+                DiscoveryRepository(
+                  ApiClient(ctx.read<SessionStore>()),
+                ),
+              ),
+              child: const DiscoveryMapView(),
+            );
     }
 
     return Scaffold(
