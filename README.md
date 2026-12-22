@@ -100,3 +100,7 @@ flutter run
 # Hoặc chạy trên thiết bị thật qua mạng LAN:
 flutter run --dart-define=API_BASE_URL=http://<LAN_IP>:5000
 ```
+
+## Kiểm tra RAG với Ollama local
+
+Khi Ollama đang chạy và đã có `bge-m3` cùng `qwen3:1.7b`, chạy `dotnet run --project tools/RagSmoke/RagSmoke.csproj` từ thư mục gốc. Lệnh nạp ba nội quy mẫu vào cơ sở dữ liệu tạm, kiểm tra truy xuất và rerank theo từng chủ trọ, rồi xóa dữ liệu tạm. Nếu embedding thất bại, kiểm tra RAM/VRAM trống và log Ollama; lần nạp model đầu có thể chậm.
