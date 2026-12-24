@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../features/auth/views/login_view.dart';
 import '../../features/auth/views/profile_view.dart';
+import '../../features/billing/billing_routes.dart'; // <-- dòng 1 thêm mới
 import '../../features/chat/repositories/chat_repository.dart';
 import '../../features/chat/viewmodels/chat_viewmodel.dart';
 import '../../features/chat/views/chat_view.dart';
@@ -60,5 +61,6 @@ GoRouter createAppRouter(SessionStore session) => GoRouter(
       ),
     ),
     ...contractRoutes,
+    ...billingRoutes, // <-- dòng 2 thêm mới
   ],
 );
