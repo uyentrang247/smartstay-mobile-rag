@@ -95,6 +95,9 @@ builder.Services.AddSingleton<CccdStorageService>();
 builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<ContractService>();
+builder.Services.AddScoped<MeterService>();
+builder.Services.AddSingleton<VietQrService>();
+builder.Services.AddScoped<InvoiceService>();
 builder.Services.AddHttpClient<RerankerService>();
 builder.Services.AddHttpClient<IEmbeddingClient, OllamaEmbeddingClient>((sp, client) =>
 {
