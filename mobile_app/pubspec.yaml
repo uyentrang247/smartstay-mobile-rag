@@ -45,6 +45,9 @@ dependencies:
   image_picker: ^1.2.4
   speech_to_text: ^7.5.0
   file_picker: ^13.6.3
+  qr_flutter: ^4.1.0
+  gal: ^3.0.2
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:
