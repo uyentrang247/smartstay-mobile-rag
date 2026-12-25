@@ -1,4 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using RentalManagement.MobileApi.Common;
+using RentalManagement.MobileApi.Data;
 using RentalManagement.MobileApi.Rag.Data;
 using RentalManagement.MobileApi.Rag.Models;
 
@@ -125,6 +128,56 @@ public class DocumentIngestionService(
             fileName,
             chunkStrategy,
             cancellationToken);
+    }
+
+    /// <summary>
+    /// Tự động nạp 3 bộ nội quy mẫu cho 3 chủ trọ demo ở môi trường Development nếu chủ trọ chưa có tài liệu nào.
+    /// Không bao giờ ghi đè tài liệu chủ trọ đã tự tải lên.
+    /// </summary>
+    public async Task<int> SeedSamplePoliciesIfEmptyAsync(
+        AppDbContext db,
+        string? knowledgeDir = null,
+        CancellationToken cancellationToken = default)
+    {
+        var dir = knowledgeDir ?? Path.Combine(AppContext.BaseDirectory, "Rag", "Knowledge");
+        if (!Directory.Exists(dir))
+            return 0;
+
+        var mapping = new (string Phone, string Title, string FileName)[]
+        {
+            ("0900000001", "Nội quy Khu trọ An (2026)", "noi-quy-khu-tro-an.md"),
+            ("0900000002", "Nội quy Khu trọ Bình (2026)", "noi-quy-khu-tro-binh.md"),
+            ("0900000003", "Nội quy Khu trọ Chi (2026)", "noi-quy-khu-tro-chi.md")
+        };
+
+        var seeded = 0;
+        foreach (var (phone, title, fileName) in mapping)
+        {
+            var landlord = await db.Users.AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Phone == phone && u.Role == UserRoles.Landlord && !u.IsDeleted, cancellationToken);
+            if (landlord is null)
+                continue;
+
+            if (vectorStore.GetDocuments(landlord.Id, includeArchived: true).Count > 0)
+                continue;
+
+            var filePath = Path.Combine(dir, fileName);
+            if (!File.Exists(filePath))
+                continue;
+
+            var content = await File.ReadAllTextAsync(filePath, cancellationToken);
+            await IngestTextAsync(
+                landlord.Id,
+                title,
+                "NOI_QUY",
+                content,
+                fileName,
+                ChunkStrategies.StructureAware,
+                cancellationToken);
+            seeded++;
+        }
+
+        return seeded;
     }
 
     private string ResolveStrategy(string? requested)

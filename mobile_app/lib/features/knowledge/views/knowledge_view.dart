@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/knowledge_models.dart';
 import '../viewmodels/knowledge_viewmodel.dart';
+import '../widgets/document_detail_sheet.dart';
 import '../widgets/ingest_text_sheet.dart';
 
 class KnowledgeView extends StatefulWidget {
@@ -65,6 +66,17 @@ class _KnowledgeViewState extends State<KnowledgeView> {
     }
   }
 
+  Future<void> _openDetail(KnowledgeDocument doc) async {
+    final detail =
+        await context.read<KnowledgeViewModel>().loadDocumentDetail(doc.id);
+    if (detail == null || !mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => DocumentDetailSheet(detail: detail),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<KnowledgeViewModel>();
@@ -118,6 +130,7 @@ class _KnowledgeViewState extends State<KnowledgeView> {
                               .read<KnowledgeViewModel>()
                               .pickAndUploadFile(),
                           onIngestText: _openIngestTextSheet,
+                          onOpenDetail: _openDetail,
                           onDelete: _confirmDelete,
                         ),
                         _UnansweredTab(items: vm.unansweredQuestions),
@@ -136,12 +149,14 @@ class _DocumentsTab extends StatelessWidget {
     required this.vm,
     required this.onUploadFile,
     required this.onIngestText,
+    required this.onOpenDetail,
     required this.onDelete,
   });
 
   final KnowledgeViewModel vm;
   final VoidCallback onUploadFile;
   final VoidCallback onIngestText;
+  final ValueChanged<KnowledgeDocument> onOpenDetail;
   final ValueChanged<KnowledgeDocument> onDelete;
 
   @override
@@ -227,6 +242,7 @@ class _DocumentsTab extends StatelessWidget {
             (doc) => Card(
               margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
+                onTap: () => onOpenDetail(doc),
                 title: Text(
                   doc.title,
                   style: const TextStyle(fontWeight: FontWeight.w600),
