@@ -19,6 +19,7 @@ public class ActiveContractMiddleware(RequestDelegate next)
         "/api/health",
         "/api/hostels",
         "/api/rooms",
+        "/api/rag/guest",
         "/api/auth/login",
         "/api/auth/me",
         "/api/auth/change-password",

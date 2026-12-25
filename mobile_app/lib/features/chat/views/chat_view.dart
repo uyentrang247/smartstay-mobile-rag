@@ -59,7 +59,7 @@ class _ChatViewState extends State<ChatView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Hỏi đáp nội quy'),
+        title: Text(vm.isGuestMode ? 'Tư vấn tìm phòng' : 'Hỏi đáp nội quy'),
         actions: [
           IconButton(
             tooltip: 'Cuộc trò chuyện mới',
@@ -99,6 +99,7 @@ class _ChatViewState extends State<ChatView> {
                 ? const Center(child: CircularProgressIndicator())
                 : vm.turns.isEmpty
                     ? _EmptyChatState(
+                        isGuestMode: vm.isGuestMode,
                         suggestions: vm.suggestedFollowUps,
                         onSelect: _submit,
                       )
@@ -168,7 +169,9 @@ class _ChatViewState extends State<ChatView> {
                       decoration: InputDecoration(
                         hintText: vm.isListening
                             ? 'Đang lắng nghe...'
-                            : 'Hỏi về nội quy, điện nước, giờ đóng cổng...',
+                            : vm.isGuestMode
+                                ? 'Hỏi phòng trống, giá thuê, điện nước...'
+                                : 'Hỏi về nội quy, điện nước, giờ đóng cổng...',
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 10,
@@ -206,10 +209,12 @@ class _ChatViewState extends State<ChatView> {
 
 class _EmptyChatState extends StatelessWidget {
   const _EmptyChatState({
+    required this.isGuestMode,
     required this.suggestions,
     required this.onSelect,
   });
 
+  final bool isGuestMode;
   final List<String> suggestions;
   final ValueChanged<String> onSelect;
 
@@ -229,13 +234,15 @@ class _EmptyChatState extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Hỏi đáp nội quy khu trọ',
+              isGuestMode ? 'Tư vấn tìm phòng trọ' : 'Hỏi đáp nội quy khu trọ',
               style: theme.textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(
-              'Hỗ trợ gõ chữ hoặc giọng nói tiếng Việt, kèm trích dẫn trực tiếp từ tài liệu nội quy.',
+              isGuestMode
+                  ? 'Hỏi nhanh về phòng trống, giá thuê, điện nước và nội quy công khai của các khu trọ.'
+                  : 'Hỗ trợ gõ chữ hoặc giọng nói tiếng Việt, kèm trích dẫn trực tiếp từ tài liệu nội quy.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: const Color(0xFF526662),

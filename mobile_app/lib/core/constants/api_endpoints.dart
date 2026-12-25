@@ -28,6 +28,7 @@ class ApiEndpoints {
   // RAG Knowledge & Chatbot
   static const String ragDocuments = '/api/rag/documents';
   static const String ragAsk = '/api/rag/ask';
+  static const String ragGuestAsk = '/api/rag/guest/ask';
   static const String ragHistory = '/api/rag/history';
   static const String ragEvaluate = '/api/rag/evaluate';
 }

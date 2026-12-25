@@ -32,6 +32,17 @@ GoRouter createAppRouter(SessionStore session) => GoRouter(
     GoRoute(path: '/login', builder: (context, state) => const LoginView()),
     GoRoute(path: '/profile', builder: (context, state) => const ProfileView()),
     GoRoute(
+      path: '/guest-chat',
+      builder: (context, state) => ChangeNotifierProvider(
+        create: (context) => ChatViewModel(
+          HttpChatRepository(ApiClient(context.read<SessionStore>())),
+          SpeechToTextVoiceService(),
+          isGuestMode: true,
+        ),
+        child: const ChatView(),
+      ),
+    ),
+    GoRoute(
       path: '/chat',
       redirect: (context, state) {
         final s = context.read<SessionStore>();

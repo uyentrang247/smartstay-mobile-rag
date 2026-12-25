@@ -10,6 +10,11 @@ abstract class ChatRepository {
     String? previousQuestion,
   });
 
+  Future<AskResponse> askGuest({
+    required String question,
+    String? previousQuestion,
+  });
+
   Future<List<ChatTurn>> getHistory({int limit = 30});
 
   Future<void> clearHistory();
@@ -24,10 +29,32 @@ class HttpChatRepository implements ChatRepository {
   Future<AskResponse> ask({
     required String question,
     String? previousQuestion,
+  }) =>
+      _postAsk(
+        endpoint: ApiEndpoints.ragAsk,
+        question: question,
+        previousQuestion: previousQuestion,
+      );
+
+  @override
+  Future<AskResponse> askGuest({
+    required String question,
+    String? previousQuestion,
+  }) =>
+      _postAsk(
+        endpoint: ApiEndpoints.ragGuestAsk,
+        question: question,
+        previousQuestion: previousQuestion,
+      );
+
+  Future<AskResponse> _postAsk({
+    required String endpoint,
+    required String question,
+    String? previousQuestion,
   }) async {
     try {
       final response = await _api.dio.post<Map<String, dynamic>>(
-        ApiEndpoints.ragAsk,
+        endpoint,
         data: {
           'question': question,
           if (previousQuestion != null && previousQuestion.trim().isNotEmpty)
