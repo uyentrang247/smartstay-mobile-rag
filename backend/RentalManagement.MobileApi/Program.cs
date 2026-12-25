@@ -97,6 +97,8 @@ builder.Services.AddSingleton<CccdStorageService>();
 builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<ContractService>();
+builder.Services.AddSingleton<MaintenanceImageStorage>();
+builder.Services.AddScoped<MaintenanceService>();
 builder.Services.AddScoped<MeterService>();
 builder.Services.AddSingleton<VietQrService>();
 builder.Services.AddScoped<InvoiceService>();

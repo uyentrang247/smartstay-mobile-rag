@@ -34,7 +34,16 @@ class _ContractListViewState extends State<ContractListView> {
     final model = context.watch<ContractListViewModel>();
     final isLandlord = context.watch<SessionStore>().role == 'LANDLORD';
     return Scaffold(
-      appBar: AppBar(title: Text(isLandlord ? 'Hợp đồng' : 'Hợp đồng của tôi')),
+      appBar: AppBar(
+        title: Text(isLandlord ? 'Hợp đồng' : 'Hợp đồng của tôi'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => _open('/maintenance'),
+            icon: const Icon(Icons.build_outlined),
+            label: const Text('Báo hỏng'),
+          ),
+        ],
+      ),
       floatingActionButton: isLandlord
           ? FloatingActionButton.extended(
               onPressed: () => _open('/contracts/new'),

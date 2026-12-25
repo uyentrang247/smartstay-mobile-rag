@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/services/media_service.dart';
+import '../../../core/widgets/image_source_sheet.dart';
 
 /// Ô chụp hoặc chọn một mặt CCCD, có xem trước ảnh.
 class CitizenImagePicker extends StatelessWidget {
@@ -18,37 +18,8 @@ class CitizenImagePicker extends StatelessWidget {
   final ValueChanged<PickedImage> onPicked;
 
   Future<void> _choose(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final fromCamera = await showModalBottomSheet<bool>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Chụp ảnh'),
-              onTap: () => Navigator.pop(context, true),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Chọn từ thư viện'),
-              onTap: () => Navigator.pop(context, false),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (fromCamera == null) return;
-    try {
-      final picked = await pickImage(fromCamera: fromCamera);
-      if (picked != null) onPicked(picked);
-    } on PlatformException {
-      // Từ chối quyền hoặc máy không có camera: báo cho người dùng, không làm crash app.
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Không mở được camera hoặc thư viện ảnh. Hãy kiểm tra quyền của ứng dụng.')),
-      );
-    }
+    final picked = await pickImageFromSheet(context, pickImage);
+    if (picked != null) onPicked(picked);
   }
 
   @override

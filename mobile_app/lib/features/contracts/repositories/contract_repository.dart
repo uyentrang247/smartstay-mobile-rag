@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/api_error.dart';
 import '../../../core/services/media_service.dart';
 import '../models/contract.dart';
 
@@ -133,21 +134,11 @@ class ContractRepository {
   static List<Map<String, dynamic>> _list(Response<Map<String, dynamic>> response) =>
       (response.data!['data'] as List).cast<Map<String, dynamic>>();
 
-  /// Đổi lỗi Dio thành câu tiếng Việt mà ViewModel hiển thị được ngay.
   static Future<T> _guard<T>(Future<T> Function() action) async {
     try {
       return await action();
     } on DioException catch (error) {
-      final body = error.response?.data;
-      final message = body is Map<String, dynamic> ? body['message'] : null;
-      if (message is String && message.isNotEmpty) throw ContractException(message);
-      throw ContractException(switch (error.response?.statusCode) {
-        null => 'Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.',
-        401 => 'Phiên đăng nhập đã hết hạn.',
-        403 => 'Bạn không có quyền thực hiện thao tác này.',
-        413 => 'Ảnh quá lớn, vui lòng chọn ảnh khác.',
-        _ => 'Có lỗi xảy ra, vui lòng thử lại.',
-      });
+      throw ContractException(apiErrorMessage(error));
     }
   }
 }

@@ -88,6 +88,8 @@ public partial class ContractService(
             throw new ArgumentException("Cần chụp đủ ảnh CCCD mặt trước và mặt sau.");
         if (request.StartDate is null)
             throw new ArgumentException("Vui lòng chọn ngày bắt đầu.");
+        if (request.StartDate < DateTime.Today.AddYears(-5) || request.StartDate > DateTime.Today.AddYears(1))
+            throw new ArgumentException("Ngày bắt đầu không được quá 5 năm trước hoặc quá 1 năm tới.");
         RequireDuration(request.DurationMonths);
         if (request.Rent <= 0) throw new ArgumentException("Giá thuê phải lớn hơn 0.");
         if (request.Deposit < 0) throw new ArgumentException("Tiền cọc không được âm.");
@@ -141,6 +143,8 @@ public partial class ContractService(
                 await EnsureReusableAsync(existing, citizenId, ct);
                 tenant = existing;
                 tenant.UpdatedAt = DateTime.UtcNow;
+                // Có thể có thông báo tạo sau khi HĐ cũ kết thúc (VD: chủ trọ cũ xác nhận đã thu tiền).
+                await HideNotificationsAsync(tenant.Id, ct);
             }
             tenant.LandlordId = landlordId;
             await db.SaveChangesAsync(ct);
@@ -228,6 +232,7 @@ public partial class ContractService(
             .ExecuteUpdateAsync(s => s
                 .SetProperty(x => x.Status, RoomStatuses.Available)
                 .SetProperty(x => x.UpdatedAt, DateTime.UtcNow), ct);
+        await HideNotificationsAsync(contract.TenantId, ct);
         await transaction.CommitAsync(ct);
         return new EndContractResult(true, unpaid.Count, unpaid.Sum());
     }
@@ -364,6 +369,13 @@ public partial class ContractService(
         if (!string.IsNullOrEmpty(oldCitizenId) && oldCitizenId != citizenId)
             throw new InvalidOperationException("Số điện thoại này đã gắn với một số CCCD khác. Vui lòng kiểm tra lại.");
     }
+
+    /// <summary>Khách ký HĐ mới bằng tài khoản cũ thì không được thấy thông báo của HĐ trước.</summary>
+    private Task HideNotificationsAsync(long tenantId, CancellationToken ct) =>
+        db.Notifications.Where(x => x.UserId == tenantId && !x.IsDeleted)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.IsDeleted, true)
+                .SetProperty(x => x.UpdatedAt, DateTime.UtcNow), ct);
 
     private Task<bool> SendAccountEmailAsync(User tenant, string? temporaryPassword)
     {
