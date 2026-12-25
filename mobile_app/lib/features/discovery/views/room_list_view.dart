@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../core/config/app_config.dart';
+import '../../../core/utils/currency_formatter.dart';
+import '../../../core/widgets/room_image_widget.dart';
 import '../viewmodels/discovery_viewmodel.dart';
 import 'room_detail_view.dart';
 
@@ -23,6 +24,8 @@ class _RoomListViewState extends State<RoomListView> {
   int? _floor;
   int? _minCapacity;
 
+  bool get _hasActiveFilter => _maxRent != null || _floor != null || _minCapacity != null;
+
   @override
   void initState() {
     super.initState();
@@ -38,8 +41,14 @@ class _RoomListViewState extends State<RoomListView> {
         );
   }
 
-  String _fullImageUrl(String path) =>
-      path.startsWith('http') ? path : '${AppConfig.baseUrl}$path';
+  void _resetFilters() {
+    setState(() {
+      _maxRent = null;
+      _floor = null;
+      _minCapacity = null;
+    });
+    _applyFilter();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +109,14 @@ class _RoomListViewState extends State<RoomListView> {
                     _applyFilter();
                   },
                 ),
+                if (_hasActiveFilter) ...[
+                  const SizedBox(width: 8),
+                  TextButton.icon(
+                    onPressed: _resetFilters,
+                    icon: const Icon(Icons.clear, size: 16),
+                    label: const Text('Xóa lọc'),
+                  ),
+                ],
               ],
             ),
           ),
@@ -108,46 +125,63 @@ class _RoomListViewState extends State<RoomListView> {
             child: vm.isLoadingRooms
                 ? const Center(child: CircularProgressIndicator())
                 : vm.rooms.isEmpty
-                    ? const Center(child: Text('Không có phòng trống phù hợp bộ lọc.'))
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(12),
-                        itemCount: vm.rooms.length,
-                        itemBuilder: (context, index) {
-                          final room = vm.rooms[index];
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            child: ListTile(
-                              leading: room.thumbnailPath != null
-                                  ? ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: Image.network(
-                                        _fullImageUrl(room.thumbnailPath!),
-                                        width: 60,
-                                        height: 60,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, _, _) =>
-                                            const Icon(Icons.meeting_room, size: 40),
-                                      ),
-                                    )
-                                  : const Icon(Icons.meeting_room, size: 40),
-                              title: Text(
-                                'Phòng ${room.code} • Tầng ${room.floor}',
-                                style: const TextStyle(fontWeight: FontWeight.bold),
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Không có phòng trống phù hợp bộ lọc.'),
+                            if (_hasActiveFilter) ...[
+                              const SizedBox(height: 8),
+                              OutlinedButton(
+                                onPressed: _resetFilters,
+                                child: const Text('Xem tất cả phòng trống'),
                               ),
-                              subtitle: Text(
-                                '${room.rent.round()} đ/tháng • ${room.area} m² • Tối đa ${room.capacity} người',
+                            ],
+                          ],
+                        ),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _applyFilter,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.all(12),
+                          itemCount: vm.rooms.length,
+                          itemBuilder: (context, index) {
+                            final room = vm.rooms[index];
+                            return Card(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              child: ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                leading: RoomImageWidget(
+                                  imageUrl: room.thumbnailPath,
+                                  width: 64,
+                                  height: 64,
+                                  borderRadius: BorderRadius.circular(8),
+                                  memCacheWidth: 200,
+                                  fallbackIcon: Icons.meeting_room_outlined,
+                                  fallbackIconSize: 28,
+                                ),
+                                title: Text(
+                                  'Phòng ${room.code} • Tầng ${room.floor}',
+                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                subtitle: Text(
+                                  '${formatVnd(room.rent)}/tháng • ${room.area} m² • Tối đa ${room.capacity} người',
+                                ),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => RoomDetailView(roomId: room.id),
+                                    ),
+                                  );
+                                },
                               ),
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => RoomDetailView(roomId: room.id),
-                                  ),
-                                );
-                              },
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
           ),
         ],

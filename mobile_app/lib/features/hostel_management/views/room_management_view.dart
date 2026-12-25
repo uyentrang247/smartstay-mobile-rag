@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../core/config/app_config.dart';
+import '../../../core/utils/currency_formatter.dart';
+import '../../../core/widgets/room_image_widget.dart';
 import '../../discovery/models/discovery_models.dart';
+import '../../discovery/views/room_detail_view.dart';
 import '../viewmodels/hostel_management_viewmodel.dart';
 import 'hostel_edit_view.dart';
 import 'room_form_view.dart';
@@ -14,16 +16,23 @@ class RoomManagementView extends StatefulWidget {
 }
 
 class _RoomManagementViewState extends State<RoomManagementView> {
+  final TextEditingController _searchCtrl = TextEditingController();
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<HostelManagementViewModel>().loadAll();
+      final vm = context.read<HostelManagementViewModel>();
+      _searchCtrl.text = vm.searchQuery;
+      vm.loadAll();
     });
   }
 
-  String _fullImageUrl(String path) =>
-      path.startsWith('http') ? path : '${AppConfig.baseUrl}$path';
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _confirmDelete(RoomSummaryModel room) async {
     final confirmed = await showDialog<bool>(
@@ -45,7 +54,9 @@ class _RoomManagementViewState extends State<RoomManagementView> {
     final ok = await vm.deleteRoom(room.id);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ok ? 'Đã xóa phòng ${room.code}.' : (vm.errorMessage ?? 'Xóa thất bại.'))),
+      SnackBar(
+        content: Text(ok ? 'Đã xóa phòng ${room.code}.' : (vm.errorMessage ?? 'Xóa thất bại.')),
+      ),
     );
   }
 
@@ -63,6 +74,7 @@ class _RoomManagementViewState extends State<RoomManagementView> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<HostelManagementViewModel>();
+    final groupedRooms = vm.filteredRoomsByFloor;
 
     return Scaffold(
       body: RefreshIndicator(
@@ -72,7 +84,7 @@ class _RoomManagementViewState extends State<RoomManagementView> {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
                 children: [
-                  // Thẻ thông tin khu trọ + nút sửa GPS 1 chạm
+                  // Thẻ thông tin khu trọ + đơn giá + nút sửa GPS 1 chạm
                   if (vm.hostel != null)
                     Card(
                       child: ListTile(
@@ -82,7 +94,11 @@ class _RoomManagementViewState extends State<RoomManagementView> {
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: Text(
-                          '${vm.hostel!.address}\nGPS: ${vm.hostel!.latitude.toStringAsFixed(5)}, ${vm.hostel!.longitude.toStringAsFixed(5)}',
+                          '${vm.hostel!.address}\n'
+                          'Điện ${formatVnd(vm.hostel!.electricityPrice)}/kWh • '
+                          'Nước ${formatVnd(vm.hostel!.waterPrice)}/m³ • '
+                          'DV ${vm.hostel!.serviceFee > 0 ? '${formatVnd(vm.hostel!.serviceFee)}/tháng' : 'Miễn phí'}\n'
+                          'GPS: ${vm.hostel!.latitude.toStringAsFixed(5)}, ${vm.hostel!.longitude.toStringAsFixed(5)}',
                         ),
                         isThreeLine: true,
                         trailing: IconButton(
@@ -98,26 +114,107 @@ class _RoomManagementViewState extends State<RoomManagementView> {
                     ),
                   const SizedBox(height: 8),
 
-                  // Chip đếm số lượng phòng theo trạng thái
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      Chip(
-                        avatar: const Icon(Icons.check_circle_outline, size: 18, color: Colors.green),
-                        label: Text('Trống: ${vm.availableCount}'),
+                  // Thanh tìm kiếm nhanh theo mã phòng / tiện ích / tầng
+                  TextField(
+                    controller: _searchCtrl,
+                    onChanged: vm.setSearchQuery,
+                    decoration: InputDecoration(
+                      hintText: 'Tìm theo mã phòng, tiện ích (VD: 101, máy lạnh)...',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: vm.searchQuery.isNotEmpty
+                          ? IconButton(
+                              tooltip: 'Xóa từ khóa',
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _searchCtrl.clear();
+                                vm.setSearchQuery('');
+                              },
+                            )
+                          : null,
+                      isDense: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      Chip(
-                        avatar: const Icon(Icons.person_outline, size: 18, color: Colors.blue),
-                        label: Text('Đang thuê: ${vm.occupiedCount}'),
-                      ),
-                      Chip(
-                        avatar: const Icon(Icons.build_outlined, size: 18, color: Colors.orange),
-                        label: Text('Bảo trì: ${vm.maintenanceCount}'),
-                      ),
-                    ],
+                    ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
+
+                  // Lọc nhanh theo trạng thái kèm bộ đếm
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        ChoiceChip(
+                          label: Text('Tất cả (${vm.rooms.length})'),
+                          selected: vm.statusFilter == null,
+                          onSelected: (_) => vm.setStatusFilter(null),
+                        ),
+                        const SizedBox(width: 8),
+                        ChoiceChip(
+                          avatar: const Icon(
+                            Icons.check_circle_outline,
+                            size: 16,
+                            color: Colors.green,
+                          ),
+                          label: Text('Trống (${vm.availableCount})'),
+                          selected: vm.statusFilter == 'AVAILABLE',
+                          onSelected: (_) => vm.setStatusFilter(
+                            vm.statusFilter == 'AVAILABLE' ? null : 'AVAILABLE',
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ChoiceChip(
+                          avatar: const Icon(Icons.person_outline, size: 16, color: Colors.blue),
+                          label: Text('Đang thuê (${vm.occupiedCount})'),
+                          selected: vm.statusFilter == 'OCCUPIED',
+                          onSelected: (_) => vm.setStatusFilter(
+                            vm.statusFilter == 'OCCUPIED' ? null : 'OCCUPIED',
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ChoiceChip(
+                          avatar: const Icon(Icons.build_outlined, size: 16, color: Colors.orange),
+                          label: Text('Bảo trì (${vm.maintenanceCount})'),
+                          selected: vm.statusFilter == 'MAINTENANCE',
+                          onSelected: (_) => vm.setStatusFilter(
+                            vm.statusFilter == 'MAINTENANCE' ? null : 'MAINTENANCE',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Lọc nhanh theo tầng (chỉ hiện khi có từ 2 tầng trở lên)
+                  if (vm.availableFloors.length > 1) ...[
+                    const SizedBox(height: 8),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          FilterChip(
+                            label: const Text('Mọi tầng'),
+                            selected: vm.floorFilter == null,
+                            onSelected: (_) => vm.setFloorFilter(null),
+                          ),
+                          const SizedBox(width: 8),
+                          ...vm.availableFloors.map(
+                            (floor) => Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: FilterChip(
+                                label: Text('Tầng $floor'),
+                                selected: vm.floorFilter == floor,
+                                onSelected: (_) => vm.setFloorFilter(
+                                  vm.floorFilter == floor ? null : floor,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 10),
 
                   if (vm.errorMessage != null)
                     Padding(
@@ -130,9 +227,27 @@ class _RoomManagementViewState extends State<RoomManagementView> {
                       padding: EdgeInsets.only(top: 40),
                       child: Center(child: Text('Chưa có phòng nào. Nhấn nút + để thêm phòng.')),
                     )
+                  else if (groupedRooms.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 36),
+                      child: Column(
+                        children: [
+                          const Text('Không có phòng nào khớp bộ lọc hiện tại.'),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              _searchCtrl.clear();
+                              vm.clearFilters();
+                            },
+                            icon: const Icon(Icons.filter_alt_off_outlined),
+                            label: const Text('Xóa bộ lọc'),
+                          ),
+                        ],
+                      ),
+                    )
                   else
                     // Danh sách phòng nhóm theo tầng
-                    ...vm.roomsByFloor.entries.map(
+                    ...groupedRooms.entries.map(
                       (entry) => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -147,19 +262,22 @@ class _RoomManagementViewState extends State<RoomManagementView> {
                             (room) => Card(
                               margin: const EdgeInsets.only(bottom: 8),
                               child: ListTile(
-                                leading: room.thumbnailPath != null
-                                    ? ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: Image.network(
-                                          _fullImageUrl(room.thumbnailPath!),
-                                          width: 56,
-                                          height: 56,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, _, _) =>
-                                              const Icon(Icons.meeting_room, size: 36),
-                                        ),
-                                      )
-                                    : const Icon(Icons.meeting_room, size: 36),
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => RoomDetailView(roomId: room.id),
+                                    ),
+                                  );
+                                },
+                                leading: RoomImageWidget(
+                                  imageUrl: room.thumbnailPath,
+                                  width: 56,
+                                  height: 56,
+                                  borderRadius: BorderRadius.circular(8),
+                                  memCacheWidth: 200,
+                                  fallbackIcon: Icons.meeting_room_outlined,
+                                  fallbackIconSize: 28,
+                                ),
                                 title: Row(
                                   children: [
                                     Text(
@@ -171,8 +289,10 @@ class _RoomManagementViewState extends State<RoomManagementView> {
                                   ],
                                 ),
                                 subtitle: Text(
-                                  '${room.rent.round()} đ/tháng • ${room.area} m² • ${room.images.length} ảnh',
+                                  '${formatVnd(room.rent)}/tháng • ${room.area} m² • ${room.images.length} ảnh'
+                                  '${room.status == 'OCCUPIED' ? '\nĐang có hợp đồng (chỉ về Trống khi kết thúc HĐ)' : ''}',
                                 ),
+                                isThreeLine: room.status == 'OCCUPIED',
                                 trailing: PopupMenuButton<String>(
                                   onSelected: (action) {
                                     if (action == 'edit') {
@@ -188,7 +308,10 @@ class _RoomManagementViewState extends State<RoomManagementView> {
                                     }
                                   },
                                   itemBuilder: (_) => [
-                                    const PopupMenuItem(value: 'edit', child: Text('Sửa phòng & ảnh')),
+                                    const PopupMenuItem(
+                                      value: 'edit',
+                                      child: Text('Sửa phòng & ảnh'),
+                                    ),
                                     if (room.status != 'OCCUPIED')
                                       PopupMenuItem(
                                         value: 'toggle',
@@ -198,7 +321,11 @@ class _RoomManagementViewState extends State<RoomManagementView> {
                                               : 'Chuyển sang Trống',
                                         ),
                                       ),
-                                    const PopupMenuItem(value: 'delete', child: Text('Xóa phòng')),
+                                    if (room.status != 'OCCUPIED')
+                                      const PopupMenuItem(
+                                        value: 'delete',
+                                        child: Text('Xóa phòng'),
+                                      ),
                                   ],
                                 ),
                               ),

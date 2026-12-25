@@ -66,18 +66,41 @@ public class RoomService(AppDbContext db, IFileStorageService fileStorage)
             room.Capacity, room.Amenities, room.Status, images);
     }
 
-    public async Task<List<RoomSummaryDto>> GetMyRoomsAsync(long landlordId, CancellationToken ct = default)
+    public async Task<List<RoomSummaryDto>> GetMyRoomsAsync(
+        long landlordId,
+        string? status = null,
+        int? floor = null,
+        string? q = null,
+        CancellationToken ct = default)
     {
         var hostel = await db.Hostels.AsNoTracking()
             .FirstOrDefaultAsync(h => h.LandlordId == landlordId && !h.IsDeleted, ct);
         if (hostel is null)
             return [];
 
-        var rooms = await db.Rooms.AsNoTracking()
-            .Where(r => r.HostelId == hostel.Id && !r.IsDeleted)
+        var query = db.Rooms.AsNoTracking()
+            .Where(r => r.HostelId == hostel.Id && !r.IsDeleted);
+
+        if (!string.IsNullOrWhiteSpace(status))
+            query = query.Where(r => r.Status == status.Trim().ToUpperInvariant());
+        if (floor.HasValue)
+            query = query.Where(r => r.Floor == floor.Value);
+
+        var rooms = await query
             .OrderBy(r => r.Floor)
             .ThenBy(r => r.Code)
             .ToListAsync(ct);
+
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var keyword = q.Trim();
+            rooms = rooms
+                .Where(r =>
+                    r.Code.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                    r.Amenities.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                    $"tầng {r.Floor}".Contains(keyword, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
 
         return await MapRoomSummariesAsync(rooms, ct);
     }
@@ -131,9 +154,9 @@ public class RoomService(AppDbContext db, IFileStorageService fileStorage)
         if (validationError is not null)
             return (null, validationError, 400);
 
-        var room = await GetOwnedRoomAsync(landlordId, roomId, ct);
+        var (room, ownershipError, ownershipStatus) = await FindOwnedRoomAsync(landlordId, roomId, ct);
         if (room is null)
-            return (null, "Không tìm thấy phòng thuộc khu trọ của bạn.", 404);
+            return (null, ownershipError, ownershipStatus);
 
         var normalizedCode = req.Code.Trim().ToUpperInvariant();
         var isDuplicate = await db.Rooms.AnyAsync(
@@ -164,12 +187,12 @@ public class RoomService(AppDbContext db, IFileStorageService fileStorage)
         if (normalized != RoomStatuses.Available && normalized != RoomStatuses.Maintenance)
             return (null, "Chỉ được đổi thủ công giữa AVAILABLE (Trống) và MAINTENANCE (Bảo trì).", 400);
 
-        var room = await GetOwnedRoomAsync(landlordId, roomId, ct);
+        var (room, ownershipError, ownershipStatus) = await FindOwnedRoomAsync(landlordId, roomId, ct);
         if (room is null)
-            return (null, "Không tìm thấy phòng thuộc khu trọ của bạn.", 404);
+            return (null, ownershipError, ownershipStatus);
 
         if (room.Status == RoomStatuses.Occupied)
-            return (null, "Phòng đang có người thuê (OCCUPIED), không thể đổi trạng thái thủ công.", 400);
+            return (null, "Phòng đang có người thuê (OCCUPIED), không thể đổi trạng thái thủ công. Chỉ về Trống khi kết thúc hợp đồng.", 400);
 
         room.Status = normalized;
         room.UpdatedAt = DateTime.UtcNow;
@@ -178,14 +201,61 @@ public class RoomService(AppDbContext db, IFileStorageService fileStorage)
         return (await GetRoomDetailAsync(room.Id, ct), null, 200);
     }
 
+    /// <summary>
+    /// Đồng bộ trạng thái phòng sang OCCUPIED khi tạo hợp đồng ACTIVE (phối hợp với ContractService).
+    /// </summary>
+    public async Task<(bool Ok, string? Error, int StatusCode)> MarkRoomOccupiedForContractAsync(
+        long landlordId,
+        long roomId,
+        CancellationToken ct = default)
+    {
+        var (room, ownershipError, ownershipStatus) = await FindOwnedRoomAsync(landlordId, roomId, ct);
+        if (room is null)
+            return (false, ownershipError, ownershipStatus);
+
+        if (room.Status != RoomStatuses.Available)
+            return (false, "Chỉ có thể tạo hợp đồng cho phòng đang ở trạng thái Trống (AVAILABLE).", 409);
+
+        room.Status = RoomStatuses.Occupied;
+        room.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(ct);
+        return (true, null, 200);
+    }
+
+    /// <summary>
+    /// Đồng bộ trạng thái phòng về AVAILABLE khi kết thúc hợp đồng ACTIVE (phối hợp với ContractService).
+    /// </summary>
+    public async Task<(bool Ok, string? Error, int StatusCode)> ReleaseRoomOnContractEndedAsync(
+        long landlordId,
+        long roomId,
+        CancellationToken ct = default)
+    {
+        var (room, ownershipError, ownershipStatus) = await FindOwnedRoomAsync(landlordId, roomId, ct);
+        if (room is null)
+            return (false, ownershipError, ownershipStatus);
+
+        var stillHasActiveContract = await db.TenancyContracts.AnyAsync(
+            c => c.RoomId == roomId && !c.IsDeleted && c.Status == ContractStatuses.Active, ct);
+        if (stillHasActiveContract)
+            return (false, "Phòng vẫn còn hợp đồng đang hiệu lực (ACTIVE), chưa thể trả về Trống.", 409);
+
+        room.Status = RoomStatuses.Available;
+        room.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(ct);
+        return (true, null, 200);
+    }
+
     public async Task<(bool Ok, string? Error, int StatusCode)> DeleteRoomAsync(
         long landlordId,
         long roomId,
         CancellationToken ct = default)
     {
-        var room = await GetOwnedRoomAsync(landlordId, roomId, ct);
+        var (room, ownershipError, ownershipStatus) = await FindOwnedRoomAsync(landlordId, roomId, ct);
         if (room is null)
-            return (false, "Không tìm thấy phòng thuộc khu trọ của bạn.", 404);
+            return (false, ownershipError, ownershipStatus);
+
+        if (room.Status == RoomStatuses.Occupied)
+            return (false, "Không thể xóa phòng đang có người thuê (OCCUPIED).", 409);
 
         var hasAnyContract = await db.TenancyContracts.AnyAsync(c => c.RoomId == roomId, ct);
         if (hasAnyContract)
@@ -211,9 +281,9 @@ public class RoomService(AppDbContext db, IFileStorageService fileStorage)
         if (files is null || files.Count == 0)
             return (null, "Vui lòng chọn ít nhất 1 ảnh.", 400);
 
-        var room = await GetOwnedRoomAsync(landlordId, roomId, ct);
+        var (room, ownershipError, ownershipStatus) = await FindOwnedRoomAsync(landlordId, roomId, ct);
         if (room is null)
-            return (null, "Không tìm thấy phòng thuộc khu trọ của bạn.", 404);
+            return (null, ownershipError, ownershipStatus);
 
         var nextOrder = await db.RoomImages
             .Where(i => i.RoomId == roomId && !i.IsDeleted)
@@ -260,9 +330,9 @@ public class RoomService(AppDbContext db, IFileStorageService fileStorage)
         long imageId,
         CancellationToken ct = default)
     {
-        var room = await GetOwnedRoomAsync(landlordId, roomId, ct);
+        var (room, ownershipError, ownershipStatus) = await FindOwnedRoomAsync(landlordId, roomId, ct);
         if (room is null)
-            return (false, "Không tìm thấy phòng thuộc khu trọ của bạn.", 404);
+            return (false, ownershipError, ownershipStatus);
 
         var img = await db.RoomImages.FirstOrDefaultAsync(i => i.Id == imageId && i.RoomId == roomId, ct);
         if (img is null)
@@ -274,14 +344,25 @@ public class RoomService(AppDbContext db, IFileStorageService fileStorage)
         return (true, null, 200);
     }
 
-    private async Task<RoomEntity?> GetOwnedRoomAsync(long landlordId, long roomId, CancellationToken ct)
+    private async Task<(RoomEntity? Room, string? Error, int StatusCode)> FindOwnedRoomAsync(
+        long landlordId,
+        long roomId,
+        CancellationToken ct)
     {
-        return await (
+        var roomWithOwner = await (
             from r in db.Rooms
             join h in db.Hostels on r.HostelId equals h.Id
-            where r.Id == roomId && !r.IsDeleted && h.LandlordId == landlordId && !h.IsDeleted
-            select r
+            where r.Id == roomId && !r.IsDeleted && !h.IsDeleted
+            select new { Room = r, h.LandlordId }
         ).FirstOrDefaultAsync(ct);
+
+        if (roomWithOwner is null)
+            return (null, "Không tìm thấy phòng.", 404);
+
+        if (roomWithOwner.LandlordId != landlordId)
+            return (null, "Bạn không có quyền thao tác trên phòng thuộc khu trọ của chủ trọ khác.", 403);
+
+        return (roomWithOwner.Room, null, 200);
     }
 
     private async Task<List<RoomSummaryDto>> MapRoomSummariesAsync(List<RoomEntity> rooms, CancellationToken ct)

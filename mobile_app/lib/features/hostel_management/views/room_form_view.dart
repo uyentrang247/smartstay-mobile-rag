@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import '../../../core/config/app_config.dart';
+import '../../../core/widgets/room_image_widget.dart';
 import '../../discovery/models/discovery_models.dart';
 import '../models/hostel_management_models.dart';
 import '../viewmodels/hostel_management_viewmodel.dart';
@@ -67,9 +67,6 @@ class _RoomFormViewState extends State<RoomFormView> {
       setState(() => _pickedImages.add(file));
     }
   }
-
-  String _fullImageUrl(String path) =>
-      path.startsWith('http') ? path : '${AppConfig.baseUrl}$path';
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
@@ -197,14 +194,14 @@ class _RoomFormViewState extends State<RoomFormView> {
                 children: latestRoom.images.map((img) {
                   return Stack(
                     children: [
-                      ClipRRect(
+                      RoomImageWidget(
+                        imageUrl: img.path,
+                        width: 84,
+                        height: 84,
                         borderRadius: BorderRadius.circular(8),
-                        child: Image.network(
-                          _fullImageUrl(img.path),
-                          width: 84,
-                          height: 84,
-                          fit: BoxFit.cover,
-                        ),
+                        memCacheWidth: 240,
+                        fallbackIcon: Icons.broken_image_outlined,
+                        fallbackIconSize: 28,
                       ),
                       Positioned(
                         top: 2,

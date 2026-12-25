@@ -99,6 +99,76 @@ public class HostelService(AppDbContext db)
         UpdateHostelRequest req,
         CancellationToken ct = default)
     {
+        var hostel = await db.Hostels
+            .FirstOrDefaultAsync(x => !x.IsDeleted && x.LandlordId == landlordId, ct);
+
+        if (hostel is null)
+            return null;
+
+        ValidateHostelRequest(req);
+        ApplyHostelUpdates(hostel, req);
+        await db.SaveChangesAsync(ct);
+
+        return ToHostelDetailDto(hostel);
+    }
+
+    public async Task<(HostelDetailDto? Data, string? Error, int StatusCode)> UpdateHostelByIdAsync(
+        long landlordId,
+        long hostelId,
+        UpdateHostelRequest req,
+        CancellationToken ct = default)
+    {
+        var hostel = await db.Hostels
+            .FirstOrDefaultAsync(x => x.Id == hostelId && !x.IsDeleted, ct);
+
+        if (hostel is null)
+            return (null, "Không tìm thấy khu trọ.", 404);
+
+        if (hostel.LandlordId != landlordId)
+            return (null, "Bạn không có quyền chỉnh sửa khu trọ của chủ trọ khác.", 403);
+
+        try
+        {
+            ValidateHostelRequest(req);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return (null, ex.Message, 400);
+        }
+
+        ApplyHostelUpdates(hostel, req);
+        await db.SaveChangesAsync(ct);
+
+        return (ToHostelDetailDto(hostel), null, 200);
+    }
+
+    public async Task<(bool Ok, string? Error, int StatusCode)> DeleteHostelByIdAsync(
+        long landlordId,
+        long hostelId,
+        CancellationToken ct = default)
+    {
+        var hostel = await db.Hostels
+            .FirstOrDefaultAsync(x => x.Id == hostelId && !x.IsDeleted, ct);
+
+        if (hostel is null)
+            return (false, "Không tìm thấy khu trọ.", 404);
+
+        if (hostel.LandlordId != landlordId)
+            return (false, "Bạn không có quyền xóa khu trọ của chủ trọ khác.", 403);
+
+        var hasRooms = await db.Rooms.AnyAsync(r => r.HostelId == hostelId && !r.IsDeleted, ct);
+        if (hasRooms)
+            return (false, "Không thể xóa khu trọ vẫn còn phòng.", 409);
+
+        hostel.IsDeleted = true;
+        hostel.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(ct);
+
+        return (true, null, 200);
+    }
+
+    private static void ValidateHostelRequest(UpdateHostelRequest req)
+    {
         if (string.IsNullOrWhiteSpace(req.Name))
             throw new InvalidOperationException("Tên khu trọ không được để trống.");
         if (string.IsNullOrWhiteSpace(req.Address))
@@ -107,13 +177,10 @@ public class HostelService(AppDbContext db)
             throw new InvalidOperationException("Tọa độ GPS không hợp lệ.");
         if (req.ElectricityPrice < 0 || req.WaterPrice < 0 || req.ServiceFee < 0)
             throw new InvalidOperationException("Đơn giá điện, nước, dịch vụ không được âm.");
+    }
 
-        var hostel = await db.Hostels
-            .FirstOrDefaultAsync(x => !x.IsDeleted && x.LandlordId == landlordId, ct);
-
-        if (hostel is null)
-            return null;
-
+    private static void ApplyHostelUpdates(Models.Entities.Hostel hostel, UpdateHostelRequest req)
+    {
         hostel.Name = req.Name.Trim();
         hostel.Address = req.Address.Trim();
         hostel.Phone = req.Phone.Trim();
@@ -123,11 +190,10 @@ public class HostelService(AppDbContext db)
         hostel.WaterPrice = req.WaterPrice;
         hostel.ServiceFee = req.ServiceFee;
         hostel.UpdatedAt = DateTime.UtcNow;
+    }
 
-        await db.SaveChangesAsync(ct);
-
-        return new HostelDetailDto(
+    private static HostelDetailDto ToHostelDetailDto(Models.Entities.Hostel hostel) =>
+        new(
             hostel.Id, hostel.LandlordId, hostel.Name, hostel.Address, hostel.Phone,
             hostel.Latitude, hostel.Longitude, hostel.ElectricityPrice, hostel.WaterPrice, hostel.ServiceFee);
-    }
 }

@@ -26,6 +26,9 @@ class NearbyHostelModel {
   final String phone;
   final double latitude;
   final double longitude;
+  final double electricityPrice;
+  final double waterPrice;
+  final double serviceFee;
   final double distanceKm;
   final int availableRoomCount;
   final double? minRent;
@@ -38,6 +41,9 @@ class NearbyHostelModel {
     required this.phone,
     required this.latitude,
     required this.longitude,
+    this.electricityPrice = 0,
+    this.waterPrice = 0,
+    this.serviceFee = 0,
     required this.distanceKm,
     required this.availableRoomCount,
     this.minRent,
@@ -51,6 +57,9 @@ class NearbyHostelModel {
         phone: json['phone'] as String? ?? '',
         latitude: (json['latitude'] as num).toDouble(),
         longitude: (json['longitude'] as num).toDouble(),
+        electricityPrice: (json['electricityPrice'] as num?)?.toDouble() ?? 0,
+        waterPrice: (json['waterPrice'] as num?)?.toDouble() ?? 0,
+        serviceFee: (json['serviceFee'] as num?)?.toDouble() ?? 0,
         distanceKm: (json['distanceKm'] as num).toDouble(),
         availableRoomCount: json['availableRoomCount'] as int? ?? 0,
         minRent: (json['minRent'] as num?)?.toDouble(),
@@ -129,6 +138,9 @@ class RoomDetailModel {
   final String hostelPhone;
   final double latitude;
   final double longitude;
+  final double electricityPrice;
+  final double waterPrice;
+  final double serviceFee;
   final String code;
   final int floor;
   final double area;
@@ -146,6 +158,9 @@ class RoomDetailModel {
     required this.hostelPhone,
     required this.latitude,
     required this.longitude,
+    this.electricityPrice = 0,
+    this.waterPrice = 0,
+    this.serviceFee = 0,
     required this.code,
     required this.floor,
     required this.area,
@@ -164,6 +179,9 @@ class RoomDetailModel {
         hostelPhone: json['hostelPhone'] as String? ?? '',
         latitude: (json['latitude'] as num).toDouble(),
         longitude: (json['longitude'] as num).toDouble(),
+        electricityPrice: (json['electricityPrice'] as num?)?.toDouble() ?? 0,
+        waterPrice: (json['waterPrice'] as num?)?.toDouble() ?? 0,
+        serviceFee: (json['serviceFee'] as num?)?.toDouble() ?? 0,
         code: json['code'] as String? ?? '',
         floor: json['floor'] as int? ?? 1,
         area: (json['area'] as num).toDouble(),

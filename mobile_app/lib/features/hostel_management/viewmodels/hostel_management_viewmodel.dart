@@ -27,18 +27,85 @@ class HostelManagementViewModel extends ChangeNotifier {
     if (!_disposed) super.notifyListeners();
   }
 
+  String searchQuery = '';
+  String? statusFilter;
+  int? floorFilter;
+
   int get availableCount => rooms.where((r) => r.status == 'AVAILABLE').length;
   int get occupiedCount => rooms.where((r) => r.status == 'OCCUPIED').length;
   int get maintenanceCount => rooms.where((r) => r.status == 'MAINTENANCE').length;
 
-  /// Nhóm phòng theo tầng (tăng dần)
-  Map<int, List<RoomSummaryModel>> get roomsByFloor {
+  bool get hasActiveFilter =>
+      searchQuery.trim().isNotEmpty || statusFilter != null || floorFilter != null;
+
+  List<int> get availableFloors {
+    final floors = rooms.map((r) => r.floor).toSet().toList()..sort();
+    return floors;
+  }
+
+  List<RoomSummaryModel> get filteredRooms {
+    final keyword = searchQuery.trim().toLowerCase();
+    return rooms.where((r) {
+      if (statusFilter != null && r.status != statusFilter) return false;
+      if (floorFilter != null && r.floor != floorFilter) return false;
+      if (keyword.isNotEmpty) {
+        final inCode = r.code.toLowerCase().contains(keyword);
+        final inAmenities = r.amenities.toLowerCase().contains(keyword);
+        final inFloor = 'tầng ${r.floor}'.contains(keyword);
+        if (!inCode && !inAmenities && !inFloor) return false;
+      }
+      return true;
+    }).toList();
+  }
+
+  /// Nhóm toàn bộ phòng theo tầng (tăng dần)
+  Map<int, List<RoomSummaryModel>> get roomsByFloor => _groupByFloor(rooms);
+
+  /// Nhóm danh sách phòng sau khi áp dụng bộ lọc nhanh & tìm kiếm
+  Map<int, List<RoomSummaryModel>> get filteredRoomsByFloor => _groupByFloor(filteredRooms);
+
+  Map<int, List<RoomSummaryModel>> _groupByFloor(List<RoomSummaryModel> source) {
     final map = <int, List<RoomSummaryModel>>{};
-    for (final r in rooms) {
+    for (final r in source) {
       map.putIfAbsent(r.floor, () => []).add(r);
     }
     final sortedKeys = map.keys.toList()..sort();
     return {for (final k in sortedKeys) k: map[k]!};
+  }
+
+  void setSearchQuery(String value) {
+    searchQuery = value;
+    notifyListeners();
+  }
+
+  void setStatusFilter(String? status) {
+    statusFilter = status;
+    notifyListeners();
+  }
+
+  void setFloorFilter(int? floor) {
+    floorFilter = floor;
+    notifyListeners();
+  }
+
+  void clearFilters() {
+    searchQuery = '';
+    statusFilter = null;
+    floorFilter = null;
+    notifyListeners();
+  }
+
+  /// Xóa sạch cache trong bộ nhớ khi đăng xuất hoặc đổi tài khoản chủ trọ
+  void clear() {
+    hostel = null;
+    rooms = [];
+    errorMessage = null;
+    searchQuery = '';
+    statusFilter = null;
+    floorFilter = null;
+    isLoading = false;
+    isSaving = false;
+    notifyListeners();
   }
 
   Future<void> loadAll() async {
@@ -48,6 +115,9 @@ class HostelManagementViewModel extends ChangeNotifier {
     try {
       hostel = await _repo.fetchMyHostel();
       rooms = await _repo.fetchMyRooms();
+      if (floorFilter != null && !availableFloors.contains(floorFilter)) {
+        floorFilter = null;
+      }
     } catch (e) {
       errorMessage = _extractMessage(e);
     } finally {
@@ -111,6 +181,12 @@ class HostelManagementViewModel extends ChangeNotifier {
   }
 
   Future<bool> toggleAvailableMaintenance(RoomSummaryModel room) async {
+    if (room.status == 'OCCUPIED') {
+      errorMessage = 'Phòng đang có người thuê (OCCUPIED), chỉ về Trống khi kết thúc hợp đồng.';
+      notifyListeners();
+      return false;
+    }
+
     final nextStatus = room.status == 'AVAILABLE' ? 'MAINTENANCE' : 'AVAILABLE';
     errorMessage = null;
     try {
