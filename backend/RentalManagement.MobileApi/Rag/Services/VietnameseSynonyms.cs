@@ -45,7 +45,13 @@ public static class VietnameseSynonyms
             ["nau an", "nau com", "nau do an", "bep gas", "bep ga", "bep tu", "bep dien"]),
 
         new("wifi", "wifi internet phí dịch vụ mạng",
-            ["wifi", "wi fi", "internet", "tien mang", "cuoc mang", "mang yeu", "mang lag", "phi mang"])
+            ["wifi", "wi fi", "internet", "tien mang", "cuoc mang", "mang yeu", "mang lag", "phi mang"]),
+
+        new("dangky", "cách đăng ký thuê phòng xem phòng ký hợp đồng tạo tài khoản",
+            ["dang ky", "dang ki", "dat phong", "thue phong", "xem phong", "tao tai khoan", "lap tai khoan", "lay tai khoan", "ky hop dong", "cach thue", "quy trinh thue", "huong dan thue"]),
+
+        new("suachua", "báo hỏng sửa chữa thiết bị liên hệ chủ trọ",
+            ["bao hong", "sua chua", "hu hong", "ri nuoc", "mat dien", "lien he chu tro", "so dien thoai chu tro", "goi chu tro"])
     ];
 
     /// <summary>
