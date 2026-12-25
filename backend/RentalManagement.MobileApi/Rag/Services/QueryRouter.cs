@@ -26,7 +26,28 @@ public class QueryRouter
     ];
 
     private static readonly Regex GreetingRegex = new(
-        @"^(?:(?:xin\s+)?chào(?:\s+bạn|\s+bot|\s+ad|\s+chủ\s+trọ)?|hello|hi|hey|alo|cảm\s+ơn(?:\s+nhiều|\s+nha|\s+bạn|\s+bot)?|thanks|thank\s+you|tạm\s+biệt|bye|ok(?:e|ay)?|ừ|vâng)[\!\.\?\s]*$",
+        @"^(?:(?:xin\s+)?chào(?:\s+bạn|\s+bot|\s+ad|\s+chủ\s+trọ)?|hello|hi|hey|alo|cảm\s+ơn(?:\s+nhiều|\s+nha|\s+nhé|\s+bạn|\s+bot|\s+ạ)?|thanks|thank\s+you|tạm\s+biệt|bye|ok(?:e|ay)?|ừ|vâng|dạ)[\!\.\?\s]*$",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private static readonly Regex AcknowledgmentRegex = new(
+        @"^(?:ok(?:e|ay)?|ừ|ờ|vâng|dạ|rồi|à|ồ)?[\s,]*(?:tôi|mình|em|anh|chị)?\s*(?:đã\s+)?(?:hiểu|rõ|nắm\s+được|biết)(?:\s+rồi)?(?:\s+(?:ạ|nha|nhé|cảm\s+ơn(?:\s+nha|\s+nhé|\s+nhiều|\s+bạn)?))?[\!\.\?\s]*$|^(?:vậy\s+thôi|thôi\s+cảm\s+ơn|tuyệt\s+vời|hay\s+quá|tốt\s+quá)(?:\s+(?:nha|nhé|ạ))?[\!\.\?\s]*$",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private static readonly string[] IdentityPatterns =
+    [
+        "bạn là ai", "mày là ai", "bạn tên gì", "người thật hay", "bot hay người",
+        "ai đang trả lời", "bạn có phải người thật", "bạn làm được gì", "hỗ trợ được gì"
+    ];
+
+    private static readonly string[] OffTopicChitChatPatterns =
+    [
+        "ăn cơm chưa", "kể chuyện cười", "thời tiết hôm nay", "tư vấn tình cảm",
+        "giải toán", "viết code", "lập trình", "bóng đá", "xổ số", "chứng khoán",
+        "hôm nay thứ mấy", "mấy giờ rồi", "hát cho nghe", "làm thơ"
+    ];
+
+    private static readonly Regex SkepticalWithoutTopicRegex = new(
+        @"^(?:ủa|ơ|ủa\s+sao|thật\s+không|chắc\s+chưa|có\s+nhầm\s+không|tôi\s+tưởng|mình\s+tưởng|không\s+phải\s+(?:vậy|thế)\s+(?:à|hả|sao))",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     private static readonly string[] PersonalRoomPatterns =
@@ -104,12 +125,13 @@ public class QueryRouter
                 false);
         }
 
-        if (GreetingRegex.IsMatch(trimmed))
+        if (GreetingRegex.IsMatch(trimmed) || AcknowledgmentRegex.IsMatch(trimmed))
         {
-            var isThanks = lowerRaw.Contains("cảm ơn") || lowerRaw.Contains("thank");
-            var reply = isThanks
-                ? "Không có gì ạ! Nếu bạn cần hỏi thêm về nội quy, giờ giấc, điện nước hay quy định gửi xe thì cứ nhắn mình nhé."
-                : "Chào bạn! Mình là trợ lý AI của khu trọ. Bạn muốn hỏi về giờ đóng cổng, giá điện nước, gửi xe, hay quy định nội quy nào?";
+            var isThanksOrAck = lowerRaw.Contains("cảm ơn") || lowerRaw.Contains("thank") ||
+                                AcknowledgmentRegex.IsMatch(trimmed);
+            var reply = isThanksOrAck
+                ? "Không có gì ạ! Rất vui được hỗ trợ bạn. Khi nào cần tra cứu thêm về phòng trống, giá điện nước hay nội quy khu trọ thì cứ nhắn mình nhé."
+                : "Chào bạn! Mình là trợ lý AI của SmartStay. Bạn muốn hỏi về phòng trống, giờ đóng cổng, giá điện nước hay quy định nội quy nào?";
 
             return new QueryRouteResult(
                 QueryIntent.Greeting,
@@ -120,8 +142,45 @@ public class QueryRouter
                 false);
         }
 
+        if (IdentityPatterns.Any(p => lowerRaw.Contains(p, StringComparison.OrdinalIgnoreCase)))
+        {
+            return new QueryRouteResult(
+                QueryIntent.SmallTalk,
+                trimmed,
+                trimmed,
+                "Mình là trợ lý AI của hệ thống SmartStay, không phải người thật. Mình chỉ hỗ trợ tra cứu phòng trống, cách đăng ký thuê phòng và giải đáp nội quy dựa trên dữ liệu chính thức do chủ trọ cập nhật trên hệ thống.",
+                ["Giờ đóng cổng là mấy giờ?", "Giá điện nước tính như thế nào?", "Cách đăng ký thuê phòng như thế nào?"],
+                false);
+        }
+
+        if (OffTopicChitChatPatterns.Any(p => lowerRaw.Contains(p, StringComparison.OrdinalIgnoreCase)))
+        {
+            return new QueryRouteResult(
+                QueryIntent.SmallTalk,
+                trimmed,
+                trimmed,
+                "Xin lỗi, mình là trợ lý AI chuyên hỗ trợ thông tin phòng trọ và nội quy khu trọ dựa trên dữ liệu chính thức của hệ thống, nên không thể trò chuyện các chủ đề ngoài phạm vi này. Bạn cần tra cứu thông tin phòng hay nội quy nào không?",
+                ["Khu trọ nào đang còn phòng trống?", "Giờ đóng cổng là mấy giờ?", "Giá điện nước tính như thế nào?"],
+                false);
+        }
+
         var normalized = NormalizeVietnamese(trimmed);
         var lowerNorm = normalized.ToLowerInvariant();
+
+        // Nếu khách phản biện/thắc mắc kiểu "ủa tôi tưởng là vậy chứ", "thật không đó" nhưng KHÔNG nêu chủ đề nhà trọ cụ thể
+        var hasDomainTopic = TopicKeywords.Any(k => lowerNorm.Contains(k, StringComparison.OrdinalIgnoreCase)) ||
+                             !string.Equals(VietnameseSynonyms.ExpandForSearch(normalized), normalized, StringComparison.Ordinal);
+
+        if (!hasDomainTopic && SkepticalWithoutTopicRegex.IsMatch(lowerNorm))
+        {
+            return new QueryRouteResult(
+                QueryIntent.SmallTalk,
+                normalized,
+                normalized,
+                "Mình là trợ lý AI nên chỉ trả lời dựa trên đúng dữ liệu và bộ nội quy chính thức hiện có trên hệ thống. Nếu bạn thấy có thông tin chưa khớp, hãy nêu rõ mục cần kiểm tra (ví dụ: giờ đóng cổng, giá điện nước, tiền cọc) hoặc liên hệ trực tiếp chủ trọ để xác nhận nhé.",
+                ["Giờ đóng cổng là mấy giờ?", "Giá điện nước tính như thế nào?", "Quy định gửi xe và thú cưng?"],
+                false);
+        }
 
         if (PersonalRoomPatterns.Any(p => lowerNorm.Contains(p, StringComparison.OrdinalIgnoreCase)))
         {

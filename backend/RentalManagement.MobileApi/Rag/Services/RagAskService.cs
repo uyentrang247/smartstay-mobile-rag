@@ -81,12 +81,15 @@ public class RagAskService(
             };
         }
 
-        if (route.Intent == QueryIntent.Greeting)
+        if (route.Intent is QueryIntent.Greeting or QueryIntent.SmallTalk)
         {
             stopwatch.Stop();
+            var isGreeting = route.Intent == QueryIntent.Greeting;
             return new AskQuestionResponse
             {
-                Answer = "Chào bạn! Mình có thể giúp bạn tìm phòng trống theo ngân sách, so sánh giá điện nước, hỏi nội quy các khu trọ hoặc hướng dẫn cách đăng ký thuê phòng. Bạn đang cần tìm hiểu thông tin gì?",
+                Answer = isGreeting
+                    ? (route.DirectReply ?? "Chào bạn! Mình có thể giúp bạn tìm phòng trống theo ngân sách, so sánh giá điện nước, hỏi nội quy các khu trọ hoặc hướng dẫn cách đăng ký thuê phòng.")
+                    : (route.DirectReply ?? string.Empty),
                 Intent = route.Intent.ToString(),
                 IsGrounded = true,
                 LatencyMs = stopwatch.ElapsedMilliseconds,
@@ -229,7 +232,7 @@ public class RagAskService(
 
         var route = queryRouter.Route(request.Question, request.PreviousQuestion);
 
-        if (route.Intent is QueryIntent.PromptInjection or QueryIntent.Greeting)
+        if (route.Intent is QueryIntent.PromptInjection or QueryIntent.Greeting or QueryIntent.SmallTalk)
         {
             stopwatch.Stop();
             return new AskQuestionResponse

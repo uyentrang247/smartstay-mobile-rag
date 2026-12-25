@@ -95,6 +95,34 @@ public class ParaphraseRagTests : IDisposable
         Assert.False(EvidenceCoverage.Covers("Ở lâu năm có được giảm giá không?", [chunk]));
     }
 
+    [Fact]
+    public void QueryRouter_HandlesNaturalAcknowledgments_SmallTalk_AndSkepticalPhrasing()
+    {
+        // 1. Xác nhận / cảm ơn đời thường
+        var ack = _router.Route("ok tôi hiểu rồi cảm ơn nha");
+        Assert.Equal(QueryIntent.Greeting, ack.Intent);
+        Assert.Contains("hỗ trợ", ack.DirectReply);
+
+        // 2. Hỏi danh tính bot vs người thật
+        var identity = _router.Route("bạn là người thật hay AI vậy?");
+        Assert.Equal(QueryIntent.SmallTalk, identity.Intent);
+        Assert.Contains("trợ lý AI", identity.DirectReply);
+
+        // 3. Tán gẫu ngoài phạm vi
+        var offTopic = _router.Route("kể chuyện cười đi bạn ơi");
+        Assert.Equal(QueryIntent.SmallTalk, offTopic.Intent);
+        Assert.Contains("ngoài phạm vi", offTopic.DirectReply);
+
+        // 4. Phản biện cụt ngủn không có chủ đề -> giải thích vai trò AI bám dữ liệu
+        var skepticalGeneric = _router.Route("ủa tôi tưởng là vậy chứ");
+        Assert.Equal(QueryIntent.SmallTalk, skepticalGeneric.Intent);
+        Assert.Contains("dữ liệu", skepticalGeneric.DirectReply);
+
+        // 5. Phản biện CÓ chứa chủ đề nhà trọ -> vẫn đi vào PolicyQa để RAG đính chính theo nội quy thật!
+        var skepticalPolicy = _router.Route("ủa không phải 22h đóng cổng mới đúng à?");
+        Assert.Equal(QueryIntent.PolicyQa, skepticalPolicy.Intent);
+    }
+
     private sealed class NullEmbeddingClient : IEmbeddingClient
     {
         public string ModelName => "null-embed";
