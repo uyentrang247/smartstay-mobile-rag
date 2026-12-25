@@ -152,9 +152,12 @@ public class QueryRouter
                           words.Length <= 6 &&
                           !hasNewExplicitTopic;
 
-        var searchQuery = useFollowUp
+        var baseSearchQuery = useFollowUp
             ? $"{NormalizeVietnamese(previousQuestion!)} {normalized}".Trim()
             : ExpandShortEllipticalQuery(normalized);
+
+        // Mở rộng từ đồng nghĩa / cách diễn đạt tương đương (Query Expansion)
+        var searchQuery = VietnameseSynonyms.ExpandForSearch(baseSearchQuery);
 
         return new QueryRouteResult(
             QueryIntent.PolicyQa,
