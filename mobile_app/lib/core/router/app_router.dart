@@ -11,6 +11,7 @@ import '../../features/home/views/home_view.dart';
 import '../../features/knowledge/repositories/knowledge_repository.dart';
 import '../../features/knowledge/viewmodels/knowledge_viewmodel.dart';
 import '../../features/knowledge/views/knowledge_view.dart';
+import '../../features/maintenance/maintenance_routes.dart';
 import '../network/api_client.dart';
 import '../services/file_picker_service.dart';
 import '../services/voice_service.dart';
@@ -61,6 +62,7 @@ GoRouter createAppRouter(SessionStore session) => GoRouter(
       ),
     ),
     ...contractRoutes,
+    ...maintenanceRoutes,
     ...billingRoutes, // <-- dòng 2 thêm mới
   ],
 );

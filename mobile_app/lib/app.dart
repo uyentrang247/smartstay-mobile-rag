@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
 import 'package:provider/provider.dart';
+import 'core/session/contract_status_sync.dart';
 import 'core/session/session_store.dart';
 import 'core/network/api_client.dart';
 import 'core/router/app_router.dart';
@@ -28,6 +29,11 @@ class _RentalManagementAppState extends State<RentalManagementApp> {
   Widget build(BuildContext context) {
     return MultiProvider(providers: [
       ChangeNotifierProvider.value(value: widget.session),
+      Provider(
+        lazy: false,
+        create: (_) => ContractStatusWatcher(widget.session, api.dio, onContractEnded: () => router.go('/')),
+        dispose: (_, watcher) => watcher.dispose(),
+      ),
       ChangeNotifierProvider(create: (_) => AuthViewModel(AuthRepository(api), widget.session)),
       ChangeNotifierProvider(create: (_) => DiscoveryViewModel(DiscoveryRepository(api))),
       ChangeNotifierProvider(

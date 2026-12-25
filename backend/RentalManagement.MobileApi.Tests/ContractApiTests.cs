@@ -15,6 +15,7 @@ using Microsoft.IdentityModel.Tokens;
 using RentalManagement.MobileApi.Common;
 using RentalManagement.MobileApi.Data;
 using RentalManagement.MobileApi.Models.Entities;
+using RentalManagement.MobileApi.Rag.Services;
 using RentalManagement.MobileApi.Services;
 
 namespace RentalManagement.MobileApi.Tests;
@@ -40,6 +41,8 @@ public sealed class ContractApiTests : IDisposable
             {
                 services.AddSingleton(new CccdStorageService(CccdFolder));
                 services.AddSingleton<IEmailSender>(_email);
+                // Test hợp đồng không cần Ollama; gọi thật thì mỗi test phải chờ kết nối lỗi.
+                services.AddSingleton<IEmbeddingClient, OfflineEmbedding>();
             });
         });
     }
@@ -67,7 +70,7 @@ public sealed class ContractApiTests : IDisposable
         Assert.Equal(UserRoles.Tenant, tenant.Role);
         Assert.Equal(new DateTime(2027, 7, 1), contract.EndDate);
         var reading = await db.MeterReadings.SingleAsync(x => x.ContractId == contract.Id);
-        Assert.Equal((2026, 12, 120, 120), (reading.Year, reading.Month, reading.OldElectricity, reading.NewElectricity));
+        Assert.Equal((2027, 0, 120, 120), (reading.Year, reading.Month, reading.OldElectricity, reading.NewElectricity));
         Assert.Equal(RoomStatuses.Occupied, (await db.Rooms.SingleAsync(x => x.Id == contract.RoomId)).Status);
 
         var password = _email.LastBody!.Split("Mật khẩu tạm: ")[1].Split('\n')[0];
@@ -75,6 +78,54 @@ public sealed class ContractApiTests : IDisposable
         var log = await db.EmailLogs.SingleAsync();
         Assert.Equal(EmailStatuses.Sent, log.Status);
         Assert.Equal(2, Directory.GetFiles(CccdFolder).Length);
+    }
+
+    [Fact]
+    public async Task Create_NewTenant_CanLogInWithTemporaryPassword()
+    {
+        _email.IsConfigured = false;
+        var (_, data) = await CreateAsync(await LandlordAsync(1));
+
+        var login = await ReadAsync(await SendAsync(null, HttpMethod.Post, "/api/auth/login", JsonContent.Create(new
+        {
+            identifier = data.GetProperty("loginPhone").GetString(), password = data.GetProperty("temporaryPassword").GetString()
+        })));
+
+        Assert.Equal(HttpStatusCode.OK, login.Status);
+        Assert.True(login.Data.GetProperty("activeContract").GetBoolean());
+        Assert.Equal(1, (await GetDataAsync(login.Data.GetProperty("token").GetString()!, "/api/contracts")).GetArrayLength());
+    }
+
+    [Fact]
+    public async Task InitialReading_FeedsFirstMonth_ButCannotBeInvoicedForMonthBeforeMoveIn()
+    {
+        var landlord = await LandlordAsync(1);
+        var id = (await CreateAsync(landlord)).Data.GetProperty("contractId").GetInt64();
+
+        await PostAsync(landlord.Token, "/api/invoices/batch", new { year = 2026, month = 12 });
+        await using var db = Db();
+        Assert.False(await db.Invoices.AnyAsync(x => x.ContractId == id));
+
+        var reading = await PostAsync(landlord.Token, "/api/meter-readings",
+            new { contractId = id, year = 2027, month = 1, newElectricity = 150, newWater = 20 });
+        Assert.Equal(HttpStatusCode.OK, reading.Status);
+        Assert.Equal(120, reading.Data.GetProperty("oldElectricity").GetInt32());
+        Assert.Equal(15, reading.Data.GetProperty("oldWater").GetInt32());
+        Assert.Equal(120, (await GetDataAsync(landlord.Token, $"/api/contracts/{id}")).GetProperty("initialElectricity").GetInt32());
+    }
+
+    [Fact]
+    public async Task Create_EmailUsedWithDifferentCase_IsRejected()
+    {
+        var landlord = await LandlordAsync(1);
+        await using (var db = Db())
+        {
+            var other = await db.Users.SingleAsync(x => x.Phone == "0910000002");
+            other.Email = "KHACH@TEST.VN";
+            await db.SaveChangesAsync();
+        }
+
+        Assert.Equal(HttpStatusCode.Conflict, (await CreateAsync(landlord)).Status);
     }
 
     [Theory]
@@ -362,6 +413,14 @@ public sealed class ContractApiTests : IDisposable
         var root = JsonDocument.Parse(text).RootElement;
         root.TryGetProperty("data", out var data);
         return new Result(response.StatusCode, data, root.TryGetProperty("message", out var m) ? m.GetString() ?? "" : "");
+    }
+
+    private sealed class OfflineEmbedding : IEmbeddingClient
+    {
+        public string ModelName => "offline";
+        public Task<float[]?> EmbedAsync(string text, CancellationToken cancellationToken = default) => Task.FromResult<float[]?>(null);
+        public Task<IReadOnlyList<float[]?>> EmbedBatchAsync(IReadOnlyList<string> texts, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<float[]?>>(new float[]?[texts.Count]);
     }
 
     private sealed class FakeEmailSender : IEmailSender
