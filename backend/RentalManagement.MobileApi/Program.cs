@@ -141,7 +141,10 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
-    await AppDbSeeder.SeedDevelopmentAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await AppDbSeeder.SeedDevelopmentAsync(db);
+    var ingestion = scope.ServiceProvider.GetRequiredService<DocumentIngestionService>();
+    await ingestion.SeedSamplePoliciesIfEmptyAsync(db);
 }
 
 app.UseMiddleware<ApiExceptionMiddleware>();
