@@ -21,6 +21,7 @@ class _FakeChatRepository implements ChatRepository {
   final List<ChatTurn> _history = [];
   bool cleared = false;
   String? lastQuestion;
+  bool usedGuestEndpoint = false;
 
   @override
   Future<AskResponse> ask({
@@ -28,6 +29,7 @@ class _FakeChatRepository implements ChatRepository {
     String? previousQuestion,
   }) async {
     lastQuestion = question;
+    usedGuestEndpoint = false;
     return const AskResponse(
       answer: 'Cổng nhà trọ đóng lúc 23h00.',
       intent: 'PolicyQa',
@@ -47,6 +49,26 @@ class _FakeChatRepository implements ChatRepository {
         ),
       ],
       suggestedFollowUps: ['Giá điện nước?'],
+    );
+  }
+
+  @override
+  Future<AskResponse> askGuest({
+    required String question,
+    String? previousQuestion,
+  }) async {
+    lastQuestion = question;
+    usedGuestEndpoint = true;
+    return const AskResponse(
+      answer: 'Khu trọ An còn phòng 102 giá 2.200.000 đ/tháng.',
+      intent: 'GuestConsult',
+      isGrounded: true,
+      cacheHit: false,
+      latencyMs: 25,
+      provider: 'Nvidia',
+      policyVersion: 'guest-public',
+      citations: [],
+      suggestedFollowUps: ['Giá điện nước các khu trọ thế nào?'],
     );
   }
 

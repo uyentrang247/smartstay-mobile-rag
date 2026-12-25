@@ -5,10 +5,17 @@ import '../models/chat_models.dart';
 import '../repositories/chat_repository.dart';
 
 class ChatViewModel extends ChangeNotifier {
-  ChatViewModel(this._repository, this._voiceService);
+  ChatViewModel(
+    this._repository,
+    this._voiceService, {
+    this.isGuestMode = false,
+  }) : _suggestedFollowUps = List<String>.from(
+          isGuestMode ? guestSuggestions : defaultSuggestions,
+        );
 
   final ChatRepository _repository;
   final VoiceService _voiceService;
+  final bool isGuestMode;
 
   static const List<String> defaultSuggestions = [
     'Tôi đang ở phòng nào?',
@@ -17,13 +24,20 @@ class ChatViewModel extends ChangeNotifier {
     'Quy định gửi xe và thú cưng?',
   ];
 
+  static const List<String> guestSuggestions = [
+    'Khu trọ nào đang còn phòng trống?',
+    'Có phòng nào giá dưới 2 triệu không?',
+    'Giá điện nước các khu trọ thế nào?',
+    'Khu trọ nào cho nuôi thú cưng?',
+  ];
+
   final List<ChatTurn> _turns = [];
   bool _isLoading = false;
   bool _isSending = false;
   bool _isListening = false;
   String? _errorMessage;
   String? _voiceNotice;
-  List<String> _suggestedFollowUps = List<String>.from(defaultSuggestions);
+  List<String> _suggestedFollowUps;
 
   List<ChatTurn> get turns => List.unmodifiable(_turns);
   bool get isLoading => _isLoading;
@@ -34,6 +48,7 @@ class ChatViewModel extends ChangeNotifier {
   List<String> get suggestedFollowUps => List.unmodifiable(_suggestedFollowUps);
 
   Future<void> loadHistory() async {
+    if (isGuestMode) return;
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -62,10 +77,15 @@ class ChatViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final response = await _repository.ask(
-        question: question,
-        previousQuestion: previousQuestion,
-      );
+      final response = isGuestMode
+          ? await _repository.askGuest(
+              question: question,
+              previousQuestion: previousQuestion,
+            )
+          : await _repository.ask(
+              question: question,
+              previousQuestion: previousQuestion,
+            );
       _turns.add(
         ChatTurn(
           id: DateTime.now().microsecondsSinceEpoch,
@@ -96,9 +116,13 @@ class ChatViewModel extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
-      await _repository.clearHistory();
+      if (!isGuestMode) {
+        await _repository.clearHistory();
+      }
       _turns.clear();
-      _suggestedFollowUps = List<String>.from(defaultSuggestions);
+      _suggestedFollowUps = List<String>.from(
+        isGuestMode ? guestSuggestions : defaultSuggestions,
+      );
     } catch (e) {
       _errorMessage = _cleanMessage(e);
     } finally {

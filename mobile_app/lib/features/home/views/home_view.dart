@@ -170,6 +170,27 @@ class HomeView extends StatelessWidget {
               ),
               child: const DiscoveryMapView(),
             );
+      bottomBar = NavigationBar(
+        selectedIndex: 0,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        onDestinationSelected: (index) {
+          if (index == 1) {
+            context.push('/guest-chat');
+          }
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.map_outlined),
+            selectedIcon: Icon(Icons.map),
+            label: 'Bản đồ',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.forum_outlined),
+            selectedIcon: Icon(Icons.forum),
+            label: 'Tư vấn',
+          ),
+        ],
+      );
     }
 
     return Scaffold(
