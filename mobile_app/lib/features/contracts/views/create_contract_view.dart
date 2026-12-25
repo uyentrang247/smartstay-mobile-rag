@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/error_retry_view.dart';
 import '../models/contract.dart';
 import '../models/contract_rules.dart';
 import '../viewmodels/create_contract_viewmodel.dart';
 import '../widgets/citizen_image_picker.dart';
-import '../widgets/load_error_view.dart';
 
 class CreateContractView extends StatefulWidget {
   const CreateContractView({super.key});
@@ -120,7 +120,7 @@ class _CreateContractViewState extends State<CreateContractView> {
     return Scaffold(
       appBar: AppBar(title: const Text('Tạo hợp đồng')),
       body: model.errorMessage != null
-          ? LoadErrorView(message: model.errorMessage!, onRetry: model.loadRooms)
+          ? ErrorRetryView(message: model.errorMessage!, onRetry: model.loadRooms)
           : model.isLoading
           ? const Center(child: CircularProgressIndicator())
           : model.rooms.isEmpty

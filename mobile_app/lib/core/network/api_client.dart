@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../config/app_config.dart';
+import '../session/contract_status_sync.dart';
 import '../session/session_store.dart';
 
 class ApiClient {
@@ -16,6 +17,7 @@ class ApiClient {
     }, onError: (error, handler) async {
       if (error.response?.statusCode == 401) await session.signOut();
       handler.next(error);
+      await syncContractOnForbidden(error, session, dio);
     }));
   }
 

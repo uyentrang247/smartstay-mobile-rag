@@ -3,10 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/session/session_store.dart';
+import '../../../core/widgets/error_retry_view.dart';
 import '../models/contract.dart';
 import '../models/contract_rules.dart';
 import '../viewmodels/contract_list_viewmodel.dart';
-import '../widgets/load_error_view.dart';
 
 class ContractListView extends StatefulWidget {
   const ContractListView({super.key});
@@ -34,7 +34,16 @@ class _ContractListViewState extends State<ContractListView> {
     final model = context.watch<ContractListViewModel>();
     final isLandlord = context.watch<SessionStore>().role == 'LANDLORD';
     return Scaffold(
-      appBar: AppBar(title: Text(isLandlord ? 'Hợp đồng' : 'Hợp đồng của tôi')),
+      appBar: AppBar(
+        title: Text(isLandlord ? 'Hợp đồng' : 'Hợp đồng của tôi'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => _open('/maintenance'),
+            icon: const Icon(Icons.build_outlined),
+            label: const Text('Báo hỏng'),
+          ),
+        ],
+      ),
       floatingActionButton: isLandlord
           ? FloatingActionButton.extended(
               onPressed: () => _open('/contracts/new'),
@@ -63,7 +72,7 @@ class _ContractListViewState extends State<ContractListView> {
   }
 
   Widget _buildBody(ContractListViewModel model) {
-    if (model.errorMessage != null) return LoadErrorView(message: model.errorMessage!, onRetry: model.load);
+    if (model.errorMessage != null) return ErrorRetryView(message: model.errorMessage!, onRetry: model.load);
     if (model.isLoading && model.contracts.isEmpty) return const Center(child: CircularProgressIndicator());
     return RefreshIndicator(
       onRefresh: model.load,
