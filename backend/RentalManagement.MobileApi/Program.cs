@@ -51,6 +51,7 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<IActiveContractChecker, SqliteActiveContractChecker>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 builder.Services.AddScoped<HostelService>();

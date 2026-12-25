@@ -6,7 +6,8 @@ namespace RentalManagement.MobileApi.Data;
 
 public static class AppDbSeeder
 {
-    // Demo accounts have deliberately unusable passwords until AuthService provisions them.
+    public const string DemoPassword = "123456";
+
     public static async Task SeedDevelopmentAsync(AppDbContext db, CancellationToken cancellationToken = default)
     {
         // EnsureCreated skips all EF tables when RagVectorStore has already created its own tables.
@@ -27,6 +28,7 @@ public static class AppDbSeeder
 
         if (!await db.Hostels.AnyAsync(cancellationToken))
         {
+            var demoHash = BCrypt.Net.BCrypt.HashPassword(DemoPassword);
             var samples = new[]
             {
                 ("Chủ trọ An", "0900000001", "an@example.invalid", "Khu trọ An", 13.7600, 109.2170),
@@ -36,7 +38,7 @@ public static class AppDbSeeder
             for (var i = 0; i < samples.Length; i++)
             {
                 var (owner, phone, email, hostelName, latitude, longitude) = samples[i];
-                var user = new User { FullName = owner, Phone = phone, Email = email, PasswordHash = "!", Role = UserRoles.Landlord };
+                var user = new User { FullName = owner, Phone = phone, Email = email, PasswordHash = demoHash, Role = UserRoles.Landlord };
                 var hostel = new Hostel { LandlordId = 0, Name = hostelName, Address = "Quy Nhơn, Bình Định", Phone = phone, Latitude = latitude, Longitude = longitude, ElectricityPrice = 3500, WaterPrice = 15000, ServiceFee = 50000 };
                 db.Users.Add(user);
                 await db.SaveChangesAsync(cancellationToken);
@@ -47,7 +49,7 @@ public static class AppDbSeeder
                 db.Rooms.AddRange(
                     occupiedRoom,
                     new RoomEntity { HostelId = hostel.Id, Code = "102", Floor = 1, Area = 25, Rent = 2200000, Deposit = 2200000, Capacity = 3, Status = RoomStatuses.Available });
-                var tenant = new User { FullName = $"Khách thuê {i + 1}", Phone = $"091000000{i + 1}", Email = $"tenant{i + 1}@example.invalid", PasswordHash = "!", Role = UserRoles.Tenant, LandlordId = user.Id };
+                var tenant = new User { FullName = $"Khách thuê {i + 1}", Phone = $"091000000{i + 1}", Email = $"tenant{i + 1}@example.invalid", PasswordHash = demoHash, Role = UserRoles.Tenant, LandlordId = user.Id };
                 db.Users.Add(tenant);
                 await db.SaveChangesAsync(cancellationToken);
                 db.TenancyContracts.Add(new TenancyContract
@@ -56,6 +58,16 @@ public static class AppDbSeeder
                     StartDate = DateTime.UtcNow.Date.AddDays(-1), EndDate = DateTime.UtcNow.Date.AddMonths(6),
                     Rent = occupiedRoom.Rent, Deposit = occupiedRoom.Deposit, Status = ContractStatuses.Active
                 });
+            }
+        }
+        else
+        {
+            var uninitialized = await db.Users.Where(u => u.PasswordHash == "!").ToListAsync(cancellationToken);
+            if (uninitialized.Count > 0)
+            {
+                var demoHash = BCrypt.Net.BCrypt.HashPassword(DemoPassword);
+                foreach (var u in uninitialized)
+                    u.PasswordHash = demoHash;
             }
         }
         await db.SaveChangesAsync(cancellationToken);
