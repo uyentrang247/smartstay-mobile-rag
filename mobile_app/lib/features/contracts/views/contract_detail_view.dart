@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/session/session_store.dart';
+import '../../../core/widgets/error_retry_view.dart';
 import '../models/contract.dart';
 import '../models/contract_rules.dart';
 import '../viewmodels/contract_detail_viewmodel.dart';
 import '../widgets/add_member_sheet.dart';
 import '../widgets/citizen_image_dialog.dart';
-import '../widgets/load_error_view.dart';
 
 class ContractDetailView extends StatefulWidget {
   const ContractDetailView({super.key});
@@ -116,7 +116,7 @@ class _ContractDetailViewState extends State<ContractDetailView> {
     return Scaffold(
       appBar: AppBar(title: Text(contract == null ? 'Chi tiết hợp đồng' : 'Phòng ${contract.roomCode}')),
       body: model.errorMessage != null
-          ? LoadErrorView(message: model.errorMessage!, onRetry: model.load)
+          ? ErrorRetryView(message: model.errorMessage!, onRetry: model.load)
           : contract == null
           ? const Center(child: CircularProgressIndicator())
           : _buildContent(model, contract, canEdit: isLandlord && contract.isActive),
