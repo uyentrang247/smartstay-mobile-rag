@@ -15,6 +15,20 @@ namespace RentalManagement.MobileApi.Controllers;
 [Route("api/rag")]
 public class QuestionsController(RagAskService ragAskService) : ControllerBase
 {
+    /// <summary>
+    /// Chatbot đa nguồn tư vấn tìm phòng công khai cho Khách vãng lai (Guest) hoặc Khách chưa có HĐ.
+    /// Kết hợp dữ liệu khu trọ/phòng trống (SQLite) + nội quy công khai (Hybrid RAG).
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPost("guest/ask")]
+    public async Task<ActionResult<ApiResponse<AskQuestionResponse>>> AskGuest(
+        [FromBody] AskQuestionRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await ragAskService.AskGuestAsync(request, cancellationToken);
+        return Ok(ApiResponse<AskQuestionResponse>.Ok(result));
+    }
+
     [HttpPost("ask")]
     public async Task<ActionResult<ApiResponse<AskQuestionResponse>>> Ask(
         [FromBody] AskQuestionRequest request,
