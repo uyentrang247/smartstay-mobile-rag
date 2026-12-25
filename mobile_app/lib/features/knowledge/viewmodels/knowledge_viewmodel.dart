@@ -128,6 +128,17 @@ class KnowledgeViewModel extends ChangeNotifier {
     }
   }
 
+  Future<KnowledgeDocumentDetail?> loadDocumentDetail(int id) async {
+    _errorMessage = null;
+    try {
+      return await _repository.getDocumentDetail(id);
+    } catch (e) {
+      _errorMessage = _cleanMessage(e);
+      notifyListeners();
+      return null;
+    }
+  }
+
   Future<bool> deleteDocument(int id) async {
     _isSubmitting = true;
     _errorMessage = null;

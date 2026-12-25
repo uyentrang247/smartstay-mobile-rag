@@ -11,9 +11,10 @@ class ChatViewModel extends ChangeNotifier {
   final VoiceService _voiceService;
 
   static const List<String> defaultSuggestions = [
+    'Tôi đang ở phòng nào?',
     'Giờ đóng cổng là mấy giờ?',
     'Giá điện nước và phí dịch vụ?',
-    'Tôi đang ở phòng nào?',
+    'Quy định gửi xe và thú cưng?',
   ];
 
   final List<ChatTurn> _turns = [];
