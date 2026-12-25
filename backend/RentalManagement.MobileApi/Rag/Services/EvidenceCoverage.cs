@@ -60,6 +60,12 @@ public static class EvidenceCoverage
             }
         }
 
+        // Nếu câu hỏi và đoạn bằng chứng khớp cùng chủ đề chuẩn (sau khi quy đổi từ đồng nghĩa)
+        // và không vi phạm từ bắt buộc ở trên -> chấp nhận câu diễn đạt tương đương.
+        var canonicalTokens = VietnameseSynonyms.Groups.Select(g => g.CanonicalToken).ToHashSet(StringComparer.Ordinal);
+        if (terms.Any(t => canonicalTokens.Contains(t) && evidence.Contains(" " + t + " ", StringComparison.Ordinal)))
+            return true;
+
         var matched = terms.Count(t => evidence.Contains(" " + t + " ", StringComparison.Ordinal));
         return matched >= Math.Ceiling(terms.Length * 0.55);
     }
@@ -86,6 +92,7 @@ public static class EvidenceCoverage
     private static string Normalize(string text)
     {
         var result = RemoveDiacritics(QueryRouter.NormalizeVietnamese(text));
+        result = VietnameseSynonyms.CanonicalizeForCoverage(result);
         foreach (var (pattern, replacement) in Aliases)
             result = pattern.Replace(result, replacement);
         return result;

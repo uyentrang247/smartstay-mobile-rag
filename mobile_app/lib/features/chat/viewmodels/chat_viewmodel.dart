@@ -25,10 +25,10 @@ class ChatViewModel extends ChangeNotifier {
   ];
 
   static const List<String> guestSuggestions = [
+    'Cách đăng ký thuê phòng như thế nào?',
     'Khu trọ nào đang còn phòng trống?',
-    'Có phòng nào giá dưới 2 triệu không?',
-    'Giá điện nước các khu trọ thế nào?',
-    'Khu trọ nào cho nuôi thú cưng?',
+    'Có phòng nào giá dưới 2tr5 không?',
+    'So sánh giá điện nước các khu trọ?',
   ];
 
   final List<ChatTurn> _turns = [];

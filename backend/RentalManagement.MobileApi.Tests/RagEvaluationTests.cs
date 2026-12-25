@@ -34,13 +34,13 @@ public class RagEvaluationTests
     }
 
     [Fact]
-    public void GoldenDataset_Has36Questions_Covers3Landlords_AndAllCategories()
+    public void GoldenDataset_Has42Questions_Covers3Landlords_AndAllCategories()
     {
         var service = CreateService();
         var summary = service.GetDatasetSummary();
 
         Assert.True(summary.TotalQuestions >= 30);
-        Assert.Equal(36, summary.TotalQuestions);
+        Assert.Equal(42, summary.TotalQuestions);
         Assert.Equal(3, summary.ByLandlord.Count);
         Assert.Contains("an", summary.ByLandlord.Keys);
         Assert.Contains("binh", summary.ByLandlord.Keys);
@@ -79,14 +79,14 @@ public class RagEvaluationTests
             IncludePerQuestionDetails = true
         });
 
-        Assert.Equal(36, report.DatasetSize);
+        Assert.Equal(42, report.DatasetSize);
         Assert.Equal(6, report.Runs.Count); // 3 strategies x 2 rerank modes
 
         foreach (var run in report.Runs)
         {
             Assert.True(run.ChunkCount > 0);
-            Assert.Equal(36, run.TotalQuestions);
-            Assert.Equal(36, run.Details.Count);
+            Assert.Equal(42, run.TotalQuestions);
+            Assert.Equal(42, run.Details.Count);
             Assert.InRange(run.Retrieval.RecallAt3, 0, 1);
             Assert.InRange(run.Retrieval.RecallAt5, 0, 1);
             Assert.InRange(run.Retrieval.PrecisionAt3, 0, 1);

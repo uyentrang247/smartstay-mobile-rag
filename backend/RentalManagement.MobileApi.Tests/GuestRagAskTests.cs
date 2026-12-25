@@ -111,6 +111,57 @@ public class GuestRagAskTests : IDisposable
         Assert.Contains("Phòng 102", fallback.Answer);
     }
 
+    [Fact]
+    public async Task AskGuest_AnswersRegistrationGuide_Budget_Utilities_AndOutOfScopeAccurately()
+    {
+        await AppDbSeeder.SeedDevelopmentAsync(_db);
+        var fakeEmbed = new FakeEmbeddingClient();
+        var ollamaOpts = Options.Create(new OllamaOptions());
+
+        var service = new RagAskService(
+            _db,
+            _vectorStore,
+            new QueryRouter(),
+            new HybridRetriever(_vectorStore, fakeEmbed),
+            new RerankerService(new HttpClient(), ollamaOpts, NullLogger<RerankerService>.Instance),
+            new FailingLlmGenerator(),
+            new AnswerVerifier());
+
+        // 1. Hỏi cách đăng ký / thuê phòng (kể cả viết tắt & câu nối tiếp bực bội)
+        var reg1 = await service.AskGuestAsync(new AskQuestionRequest { Question = "cách đăng kí phòng trọ" });
+        Assert.Equal("GuestGuide", reg1.Intent);
+        Assert.Contains("4 bước", reg1.Answer);
+
+        var reg2 = await service.AskGuestAsync(new AskQuestionRequest
+        {
+            Question = "cách đăng kí mà",
+            PreviousQuestion = "cách đăng kí phòng trọ"
+        });
+        Assert.Equal("GuestGuide", reg2.Intent);
+        Assert.Contains("4 bước", reg2.Answer);
+
+        var acc = await service.AskGuestAsync(new AskQuestionRequest { Question = "tạo tk khách thuê ở đâu z?" });
+        Assert.Equal("GuestGuide", acc.Intent);
+        Assert.Contains("tài khoản", acc.Answer);
+
+        // 2. Hỏi theo ngân sách (dưới 2 triệu vs dưới 2tr5)
+        var under2M = await service.AskGuestAsync(new AskQuestionRequest { Question = "có phòng nào dưới 2 triệu ko?" });
+        Assert.Contains("chưa có phòng trống nào từ 2,000,000", under2M.Answer.Replace('.', ','));
+
+        var under2M5 = await service.AskGuestAsync(new AskQuestionRequest { Question = "có phòng nào dưới 2tr5 ko?" });
+        Assert.Contains("Phòng 102", under2M5.Answer);
+
+        // 3. Hỏi so sánh giá điện nước
+        var utilities = await service.AskGuestAsync(new AskQuestionRequest { Question = "so sánh giá điện nước các khu trọ" });
+        Assert.Contains("Khu trọ An", utilities.Answer);
+        Assert.Contains("3,500", utilities.Answer.Replace('.', ','));
+
+        // 4. Hỏi tiện ích ngoài phạm vi (hồ bơi)
+        var outOfScope = await service.AskGuestAsync(new AskQuestionRequest { Question = "khu trọ có hồ bơi không?" });
+        Assert.Equal("GuestOutOfScope", outOfScope.Intent);
+        Assert.False(outOfScope.IsGrounded);
+    }
+
     private sealed class FakeEmbeddingClient : IEmbeddingClient
     {
         public string ModelName => "fake-embed";
