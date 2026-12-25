@@ -6,10 +6,7 @@ import '../../../core/session/session_store.dart';
 import '../../discovery/repositories/discovery_repository.dart';
 import '../../discovery/viewmodels/discovery_viewmodel.dart';
 import '../../discovery/views/discovery_map_view.dart';
-<<<<<<< HEAD
 import '../../hostel_management/repositories/hostel_management_repository.dart';
-=======
->>>>>>> bf5316e (feat(tran): hoan thien map, chi tiet phong, loc phong va co lap da chu tro)
 import '../../hostel_management/viewmodels/hostel_management_viewmodel.dart';
 import '../../hostel_management/views/room_management_view.dart';
 
@@ -29,7 +26,7 @@ class HomeView extends StatelessWidget {
 
     Widget body;
     if (isLandlord) {
-<<<<<<< HEAD
+
       final existing =
           Provider.of<HostelManagementViewModel?>(context, listen: false);
       body = existing != null
@@ -42,9 +39,9 @@ class HomeView extends StatelessWidget {
               ),
               child: const RoomManagementView(),
             );
-=======
+
       body = RoomManagementView(key: ValueKey(session.token));
->>>>>>> bf5316e (feat(tran): hoan thien map, chi tiet phong, loc phong va co lap da chu tro)
+
     } else if (isTenantWithContract) {
       body = const Center(child: Text('Trang chủ Khách thuê'));
     } else {
