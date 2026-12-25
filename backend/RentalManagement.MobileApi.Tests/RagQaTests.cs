@@ -327,6 +327,52 @@ public class RagQaTests : IDisposable
         Assert.Empty(await service.GetHistoryAsync(tenant1Id));
     }
 
+    [Fact]
+    public void EvidenceCoverage_RejectsUnstatedBenefitsAndEntities_AndAcceptsGroundedQueries()
+    {
+        var chunks = new List<RetrievedChunk>
+        {
+            new(new KnowledgeChunkRecord
+            {
+                DocumentId = 1,
+                HeadingPath = "Điều 1: Giờ giấc và điện nước",
+                Content = "Giờ đóng cổng là 23h00. Giá điện 3.500đ/kWh, nước 15.000đ/m3."
+            }, 0.9)
+        };
+
+        Assert.True(EvidenceCoverage.Covers("mấy giờ đóng cửa?", chunks));
+        Assert.True(EvidenceCoverage.Covers("giá điện bao nhiêu?", chunks));
+        Assert.False(EvidenceCoverage.Covers("ở lâu năm có được giảm giá không?", chunks));
+        Assert.False(EvidenceCoverage.Covers("nuôi hamster trong phòng được không?", chunks));
+        Assert.False(EvidenceCoverage.Covers("sơn lại tường phòng được không?", chunks));
+    }
+
+    [Fact]
+    public void RagResponseCache_HitsIsolatesLandlords_AndInvalidatesOnPolicyUpdate()
+    {
+        var cache = new RagResponseCache();
+        var sample = new AskQuestionResponse
+        {
+            Answer = "Đóng cổng lúc 23h00.",
+            Provider = "NVIDIA:test",
+            PolicyVersion = "v1-1-1",
+            IsGrounded = true
+        };
+
+        cache.Set(landlordId: 1, policyVersion: "v1-1-1", normalizedQuery: "mấy giờ đóng cổng?", sample);
+
+        Assert.True(cache.TryGet(1, "v1-1-1", "Mấy giờ đóng cổng?", out var hit));
+        Assert.Equal("Đóng cổng lúc 23h00.", hit!.Answer);
+
+        // Cô lập cứng theo LandlordId & PolicyVersion
+        Assert.False(cache.TryGet(2, "v1-1-1", "mấy giờ đóng cổng?", out _));
+        Assert.False(cache.TryGet(1, "v1-2-2", "mấy giờ đóng cổng?", out _));
+
+        // Xóa cache khi chủ trọ cập nhật nội quy
+        Assert.Equal(1, cache.InvalidateLandlord(1));
+        Assert.False(cache.TryGet(1, "v1-1-1", "mấy giờ đóng cổng?", out _));
+    }
+
     private async Task<(long TenantId, long LandlordId)> SeedLandlordAndTenantAsync(
         string landlordName, string landlordPhone, string landlordEmail,
         string hostelName, string roomCode, decimal elecPrice, decimal waterPrice,

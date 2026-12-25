@@ -114,9 +114,31 @@ class _FakeKnowledgeRepository implements KnowledgeRepository {
   }
 
   @override
-  Future<KnowledgeDocumentDetail> getDocumentDetail(int id) {
-    throw UnimplementedError();
-  }
+  Future<KnowledgeDocumentDetail> getDocumentDetail(int id) async =>
+      KnowledgeDocumentDetail(
+        id: id,
+        title: 'Nội quy nhà trọ 2026',
+        category: 'NOI_QUY',
+        sourceFileName: 'noi-quy.docx',
+        chunkStrategy: 'StructureAware',
+        version: 2,
+        status: 'ACTIVE',
+        rawContent: '# Điều 1\nCổng đóng lúc 23h00.',
+        chunkCount: 1,
+        createdAt: DateTime(2026, 12, 1),
+        chunks: const [
+          ChunkPreview(
+            id: 1,
+            chunkIndex: 0,
+            headingPath: 'Điều 1: Giờ đóng cổng',
+            content: 'Cổng đóng lúc 23h00 hàng ngày.',
+            tokenEstimate: 14,
+            embeddingModel: 'bge-m3',
+            embeddingDimension: 1024,
+            isActive: true,
+          ),
+        ],
+      );
 
   @override
   Future<KnowledgeStats> getStats() async => KnowledgeStats(
@@ -239,6 +261,7 @@ void main() {
     expect(find.text('Cổng nhà trọ đóng lúc 23h00.'), findsOneWidget);
     expect(find.text('18ms'), findsOneWidget);
     expect(find.text('Redis HIT'), findsOneWidget);
+    expect(find.byIcon(Icons.copy_rounded), findsOneWidget);
 
     // Mở nguồn trích dẫn
     await tester.tap(find.text('Nguồn trích dẫn (1)'));
@@ -267,6 +290,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Nội quy nhà trọ 2026'), findsOneWidget);
+
+    // Bấm vào tài liệu mở chi tiết & xem trước các chunk đã cắt
+    await tester.tap(find.text('Nội quy nhà trọ 2026'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chunk #1'), findsOneWidget);
+    expect(find.text('Điều 1: Giờ đóng cổng'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
 
     // Chọn kiểu Agentic
     await tester.tap(find.text('Agentic'));
