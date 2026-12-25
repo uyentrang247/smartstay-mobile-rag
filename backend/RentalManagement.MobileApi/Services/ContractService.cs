@@ -126,7 +126,7 @@ public partial class ContractService(
             var existing = await db.Users.FirstOrDefaultAsync(x => x.Phone == phone, ct);
             if (existing is null)
             {
-                if (await db.Users.AnyAsync(x => x.Email == email, ct))
+                if (await db.Users.AnyAsync(x => x.Email.ToLower() == email, ct))
                     throw new InvalidOperationException("Email này đã được dùng cho một tài khoản khác.");
                 temporaryPassword = GeneratePassword();
                 tenant = new User
@@ -171,11 +171,11 @@ public partial class ContractService(
             db.TenancyContracts.Add(contract);
             await db.SaveChangesAsync(ct);
 
-            // Chỉ số ban đầu là bản ghi của tháng liền trước, để tháng đầu tiên lấy làm "số cũ".
-            var previousMonth = startDate.AddMonths(-1);
+            // Chỉ số ban đầu lưu ở "tháng 0": tháng đầu tiên vẫn lấy làm "số cũ", nhưng không thể
+            // xuất hóa đơn nhầm cho tháng khách chưa dọn vào (hóa đơn chỉ nhận tháng 1-12).
             db.MeterReadings.Add(new MeterReading
             {
-                ContractId = contract.Id, Year = previousMonth.Year, Month = previousMonth.Month,
+                ContractId = contract.Id, Year = startDate.Year, Month = 0,
                 OldElectricity = request.InitialElectricity, NewElectricity = request.InitialElectricity,
                 OldWater = request.InitialWater, NewWater = request.InitialWater
             });
