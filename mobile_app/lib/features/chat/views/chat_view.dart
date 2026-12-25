@@ -59,7 +59,7 @@ class _ChatViewState extends State<ChatView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Trợ lý AI nội quy'),
+        title: const Text('Hỏi đáp nội quy'),
         actions: [
           IconButton(
             tooltip: 'Cuộc trò chuyện mới',
@@ -133,7 +133,7 @@ class _ChatViewState extends State<ChatView> {
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                border: Border(top: BorderSide(color: Color(0xFFDCE8E4))),
+                border: Border(top: BorderSide(color: Color(0xFFE5E7EB))),
               ),
               child: Row(
                 children: [
@@ -311,7 +311,7 @@ class _TurnItem extends StatelessWidget {
                 ),
                 border: Border.all(
                   color: turn.isGrounded
-                      ? const Color(0xFFDCE8E4)
+                      ? const Color(0xFFE5E7EB)
                       : const Color(0xFFF3C6A5),
                 ),
               ),

@@ -14,9 +14,9 @@ class CitationPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cacheColor =
-        turn.cacheHit ? const Color(0xFF0A7C59) : const Color(0xFF5D6B68);
+        turn.cacheHit ? const Color(0xFF15803D) : const Color(0xFF4B5563);
     final cacheBg =
-        turn.cacheHit ? const Color(0xFFE3F5EE) : const Color(0xFFEDF2F1);
+        turn.cacheHit ? const Color(0xFFF0FDF4) : const Color(0xFFF3F4F6);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,15 +27,15 @@ class CitationPanel extends StatelessWidget {
           runSpacing: 4,
           children: [
             _MetaChip(
-              icon: Icons.bolt_outlined,
+              icon: Icons.schedule_outlined,
               label: '${turn.latencyMs}ms',
-              backgroundColor: const Color(0xFFEDF2F1),
-              foregroundColor: const Color(0xFF28423D),
+              backgroundColor: const Color(0xFFF3F4F6),
+              foregroundColor: const Color(0xFF374151),
             ),
             _MetaChip(
               icon: turn.cacheHit
-                  ? Icons.memory_outlined
-                  : Icons.cloud_sync_outlined,
+                  ? Icons.check_circle_outline
+                  : Icons.sync_outlined,
               label: turn.cacheHit ? 'Redis HIT' : 'Redis MISS',
               backgroundColor: cacheBg,
               foregroundColor: cacheColor,
@@ -44,8 +44,8 @@ class CitationPanel extends StatelessWidget {
               _MetaChip(
                 icon: Icons.dns_outlined,
                 label: turn.provider,
-                backgroundColor: const Color(0xFFEAF2F8),
-                foregroundColor: const Color(0xFF1E5673),
+                backgroundColor: const Color(0xFFF3F4F6),
+                foregroundColor: const Color(0xFF374151),
               ),
           ],
         ),
@@ -73,9 +73,9 @@ class CitationPanel extends StatelessWidget {
                         margin: const EdgeInsets.only(bottom: 6),
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF6FAF9),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFDCE8E4)),
+                          color: const Color(0xFFF9FAFB),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFE5E7EB)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

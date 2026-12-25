@@ -89,7 +89,8 @@ class HomeView extends StatelessWidget {
         children: [
           Card(
             child: ListTile(
-              leading: const Icon(Icons.description_outlined, color: Color(0xFF087766)),
+              leading: Icon(Icons.description_outlined,
+                  color: Theme.of(context).colorScheme.primary),
               title: const Text('Hợp đồng của tôi'),
               subtitle: const Text('Xem chi tiết phòng thuê và người ở ghép'),
               trailing: const Icon(Icons.chevron_right),
@@ -99,7 +100,8 @@ class HomeView extends StatelessWidget {
           const SizedBox(height: 8),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.receipt_long_outlined, color: Color(0xFF087766)),
+              leading: Icon(Icons.receipt_long_outlined,
+                  color: Theme.of(context).colorScheme.primary),
               title: const Text('Hóa đơn & VietQR'),
               subtitle: const Text('Xem tiền điện nước hàng tháng và mã QR thanh toán'),
               trailing: const Icon(Icons.chevron_right),
@@ -109,7 +111,8 @@ class HomeView extends StatelessWidget {
           const SizedBox(height: 8),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.forum_outlined, color: Color(0xFF087766)),
+              leading: Icon(Icons.forum_outlined,
+                  color: Theme.of(context).colorScheme.primary),
               title: const Text('Hỏi đáp nội quy'),
               subtitle: const Text('Tra cứu nội quy khu trọ bằng chữ hoặc giọng nói'),
               trailing: const Icon(Icons.chevron_right),

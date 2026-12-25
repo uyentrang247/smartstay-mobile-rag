@@ -85,7 +85,7 @@ class _KnowledgeViewState extends State<KnowledgeView> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Kho nội quy RAG'),
+          title: const Text('Kho nội quy'),
           actions: [
             IconButton(
               tooltip: 'Làm mới',
