@@ -17,7 +17,8 @@ namespace RentalManagement.MobileApi.Controllers;
 public class DocumentsController(
     RagVectorStore vectorStore,
     DocumentIngestionService ingestionService,
-    IEmbeddingClient embeddingClient) : ControllerBase
+    IEmbeddingClient embeddingClient,
+    RagResponseCache? responseCache = null) : ControllerBase
 {
     [HttpGet]
     public ActionResult<ApiResponse<List<RagDocumentSummaryDto>>> List([FromQuery] bool includeArchived = false)
@@ -96,6 +97,7 @@ public class DocumentsController(
             sourceFileName: "manual-input.md",
             chunkStrategy: request.ChunkStrategy,
             cancellationToken: cancellationToken);
+        responseCache?.InvalidateLandlord(landlordId);
 
         return StatusCode(
             StatusCodes.Status201Created,
@@ -121,6 +123,7 @@ public class DocumentsController(
             form.Category,
             form.ChunkStrategy,
             cancellationToken);
+        responseCache?.InvalidateLandlord(landlordId);
 
         return StatusCode(
             StatusCodes.Status201Created,
@@ -134,6 +137,8 @@ public class DocumentsController(
         var deleted = vectorStore.DeleteDocument(landlordId, id);
         if (!deleted)
             return NotFound(ApiResponse<object>.Fail("Không tìm thấy tài liệu nội quy để xóa.", 404));
+
+        responseCache?.InvalidateLandlord(landlordId);
 
         return Ok(ApiResponse<object>.Ok(null, "Đã xóa hoàn toàn tài liệu cùng chỉ mục vector & FTS5."));
     }

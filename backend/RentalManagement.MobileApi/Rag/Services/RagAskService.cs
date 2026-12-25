@@ -21,7 +21,8 @@ public class RagAskService(
     HybridRetriever hybridRetriever,
     RerankerService rerankerService,
     ILlmGenerator llmGenerator,
-    AnswerVerifier answerVerifier)
+    AnswerVerifier answerVerifier,
+    RagResponseCache? responseCache = null)
 {
     private const string SystemPrompt = """
         Bạn là trợ lý AI của khu nhà trọ, trả lời ngắn gọn, dễ đọc trên màn hình điện thoại bằng tiếng Việt.
@@ -84,6 +85,22 @@ public class RagAskService(
                 Citations = [],
                 SuggestedFollowUps = route.SuggestedFollowUps
             };
+        }
+
+        var canUseCache = responseCache is not null &&
+                          !route.UsedFollowUpContext &&
+                          route.Intent is QueryIntent.PolicyQa or QueryIntent.BroadQuery;
+
+        if (canUseCache && responseCache!.TryGet(landlordId, policyVersion, route.NormalizedQuery, out var cached) && cached is not null)
+        {
+            stopwatch.Stop();
+            cached.CacheHit = true;
+            cached.LatencyMs = stopwatch.ElapsedMilliseconds;
+            cached.Provider = "CacheHit";
+            vectorStore.SaveChatTurn(
+                landlordId, tenantUserId, request.Question, cached.Answer,
+                cached.Provider, cached.LatencyMs, cacheHit: true, cached.Citations);
+            return cached;
         }
 
         var candidates = await hybridRetriever.RetrieveAsync(
@@ -161,7 +178,7 @@ public class RagAskService(
             landlordId, tenantUserId, request.Question, verification.FinalAnswer,
             provider, stopwatch.ElapsedMilliseconds, cacheHit: false, citations);
 
-        return new AskQuestionResponse
+        var finalResponse = new AskQuestionResponse
         {
             Answer = verification.FinalAnswer,
             Intent = route.Intent.ToString(),
@@ -173,6 +190,11 @@ public class RagAskService(
             Citations = citations,
             SuggestedFollowUps = route.SuggestedFollowUps
         };
+
+        if (canUseCache && verification.IsGrounded)
+            responseCache!.Set(landlordId, policyVersion, route.NormalizedQuery, finalResponse);
+
+        return finalResponse;
     }
 
     public async Task<List<ChatHistoryItemDto>> GetHistoryAsync(
