@@ -46,7 +46,7 @@ public class AuthServiceTests : IDisposable
 
         var tenantLogin = await _auth.LoginAsync(new LoginRequest
         {
-            Identifier = "tenant1@example.invalid",
+            Identifier = "khach1@gmail.com",
             Password = AppDbSeeder.DemoPassword
         });
         Assert.NotEmpty(tenantLogin.Token);
@@ -70,7 +70,7 @@ public class AuthServiceTests : IDisposable
         var updated = await _auth.UpdateProfileAsync(login.User.Id, new UpdateProfileRequest
         {
             FullName = "Nguyễn Văn An",
-            Email = "an.tenant@example.invalid"
+            Email = "an.tenant@gmail.com"
         });
         Assert.Equal("Nguyễn Văn An", updated.FullName);
 
@@ -85,7 +85,7 @@ public class AuthServiceTests : IDisposable
 
         var relogin = await _auth.LoginAsync(new LoginRequest
         {
-            Identifier = "an.tenant@example.invalid",
+            Identifier = "an.tenant@gmail.com",
             Password = "NewPassword123"
         });
         Assert.NotEmpty(relogin.Token);

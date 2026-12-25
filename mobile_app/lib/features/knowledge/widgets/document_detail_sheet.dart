@@ -78,15 +78,15 @@ class DocumentDetailSheet extends StatelessWidget {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFE3F5EE),
-                                      borderRadius: BorderRadius.circular(999),
+                                      color: const Color(0xFFEFF6FF),
+                                      borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: Text(
                                       'Chunk #${chunk.chunkIndex + 1}',
                                       style: const TextStyle(
                                         fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF0A7C59),
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF1D4ED8),
                                       ),
                                     ),
                                   ),

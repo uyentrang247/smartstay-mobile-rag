@@ -310,7 +310,7 @@ void main() {
     expect(find.text('Có chỗ sạc xe điện không?'), findsOneWidget);
 
     // Quay lại tab Kho nội quy và xóa tài liệu
-    await tester.tap(find.text('Kho nội quy').first);
+    await tester.tap(find.widgetWithText(Tab, 'Kho nội quy'));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.delete_outline));
     await tester.pumpAndSettle();
