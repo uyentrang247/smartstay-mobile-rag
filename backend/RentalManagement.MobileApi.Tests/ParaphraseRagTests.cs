@@ -1,5 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using RentalManagement.MobileApi.Data;
 using RentalManagement.MobileApi.Rag.Data;
 using RentalManagement.MobileApi.Rag.Models;
 using RentalManagement.MobileApi.Rag.Services;
@@ -121,6 +123,79 @@ public class ParaphraseRagTests : IDisposable
         // 5. Phản biện CÓ chứa chủ đề nhà trọ -> vẫn đi vào PolicyQa để RAG đính chính theo nội quy thật!
         var skepticalPolicy = _router.Route("ủa không phải 22h đóng cổng mới đúng à?");
         Assert.Equal(QueryIntent.PolicyQa, skepticalPolicy.Intent);
+    }
+
+    [Fact]
+    public async Task AskAsync_RewritesImplicitConversationalQuestionViaLlm_AndRetrievesCorrectPolicy()
+    {
+        var dbOpts = new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlite($"Data Source={_dbPath};Pooling=False")
+            .Options;
+        await using var db = new AppDbContext(dbOpts);
+        await AppDbSeeder.SeedDevelopmentAsync(db);
+
+        var landlord = await db.Users.FirstAsync(u => u.Role == "LANDLORD");
+        var tenant = await db.Users.FirstAsync(u => u.Role == "TENANT" && u.LandlordId == landlord.Id);
+
+        var chunker = new TextChunker();
+        var fakeEmbed = new NullEmbeddingClient();
+        var ollamaOpts = Options.Create(new OllamaOptions());
+        var ragOpts = Options.Create(new RagOptions());
+        var agentic = new AgenticChunker(new HttpClient(), ollamaOpts, chunker, NullLogger<AgenticChunker>.Instance);
+        var ingestion = new DocumentIngestionService(_vectorStore, new DocumentExtractor(), chunker, agentic, fakeEmbed, ragOpts);
+
+        await ingestion.IngestTextAsync(
+            landlord.Id,
+            "Nội quy Khu trọ An",
+            "NOI_QUY",
+            "# Điều 1: Giờ đóng cổng\nGiờ đóng cổng chính là 23h00 và mở cổng lúc 05h00 sáng hôm sau.",
+            "noi-quy-an.md");
+
+        var llmCalls = 0;
+        var smartLlm = new TwoStepRewriteLlmGenerator((sys, _) =>
+        {
+            llmCalls++;
+            return sys.Contains("Query Rewriter", StringComparison.Ordinal)
+                ? "giờ đóng cổng mở cổng ban đêm"
+                : "Khu trọ đóng cổng lúc 23h00 và mở lại lúc 05h00 sáng hôm sau.";
+        });
+
+        var askService = new RagAskService(
+            db,
+            _vectorStore,
+            _router,
+            new HybridRetriever(_vectorStore, fakeEmbed),
+            new RerankerService(new HttpClient(), ollamaOpts, NullLogger<RerankerService>.Instance),
+            smartLlm,
+            new AnswerVerifier());
+
+        // Câu ẩn ý hoàn toàn không chứa chữ "đóng cổng" hay "khóa cửa"
+        var response = await askService.AskAsync(tenant.Id, new AskQuestionRequest
+        {
+            Question = "Tối đi sinh nhật bạn tới 1 giờ sáng mới chạy về thì sao?"
+        });
+
+        Assert.True(response.IsGrounded);
+        Assert.Contains("23h00", response.Answer);
+        Assert.NotEmpty(response.Citations);
+        Assert.Equal(2, llmCalls); // Lần 1: Query Rewriter, Lần 2: Sinh câu trả lời
+
+        // Câu ngoài phạm vi rõ ràng (hồ bơi) phải bị chặn ngay mà không gọi LLM rewrite
+        llmCalls = 0;
+        var outOfScope = await askService.AskAsync(tenant.Id, new AskQuestionRequest
+        {
+            Question = "Khu trọ có hồ bơi trên sân thượng không?"
+        });
+        Assert.False(outOfScope.IsGrounded);
+        Assert.Equal(0, llmCalls);
+    }
+
+    private sealed class TwoStepRewriteLlmGenerator(Func<string, string, string> responder) : ILlmGenerator
+    {
+        public string ProviderName => "FakeSmartLlm";
+
+        public Task<LlmGenerateResult> GenerateAsync(string systemPrompt, string userPrompt, CancellationToken cancellationToken = default)
+            => Task.FromResult(new LlmGenerateResult(true, responder(systemPrompt, userPrompt), "FakeSmartLlm"));
     }
 
     private sealed class NullEmbeddingClient : IEmbeddingClient

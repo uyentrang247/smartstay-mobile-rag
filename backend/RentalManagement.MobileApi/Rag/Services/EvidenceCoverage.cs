@@ -32,9 +32,35 @@ public static class EvidenceCoverage
 
     private static readonly Regex WordRegex = new(@"[a-z0-9]+", RegexOptions.Compiled);
 
+    public static bool HasUnsatisfiedExplicitTerm(string question, IReadOnlyList<RetrievedChunk> chunks)
+    {
+        if (string.IsNullOrWhiteSpace(question))
+            return false;
+
+        var normalizedQuestion = Normalize(question);
+        var terms = WordRegex.Matches(normalizedQuestion)
+            .Select(m => m.Value)
+            .Where(t => t.Length > 1 && !StopWords.Contains(t))
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+        if (terms.Length == 0)
+            return false;
+
+        var evidenceText = string.Join(" ", chunks.Select(c => $"{c.Chunk.HeadingPath} {c.Chunk.Content} {c.Chunk.ParentContent}"));
+        var evidence = " " + Regex.Replace(Normalize(evidenceText), @"[^a-z0-9]+", " ") + " ";
+
+        return terms.Any(term =>
+            MustBeExplicitTerms.Contains(term) &&
+            !evidence.Contains(" " + term + " ", StringComparison.Ordinal));
+    }
+
     public static bool Covers(string question, IReadOnlyList<RetrievedChunk> chunks)
     {
         if (string.IsNullOrWhiteSpace(question) || chunks.Count == 0)
+            return false;
+
+        if (HasUnsatisfiedExplicitTerm(question, chunks))
             return false;
 
         var normalizedQuestion = Normalize(question);
@@ -50,20 +76,13 @@ public static class EvidenceCoverage
         var evidenceText = string.Join(" ", chunks.Select(c => $"{c.Chunk.HeadingPath} {c.Chunk.Content} {c.Chunk.ParentContent}"));
         var evidence = " " + Regex.Replace(Normalize(evidenceText), @"[^a-z0-9]+", " ") + " ";
 
-        // Các ưu đãi, sửa phòng hoặc đối tượng cụ thể bắt buộc phải xuất hiện rõ trong nội quy.
-        foreach (var term in terms)
-        {
-            if (MustBeExplicitTerms.Contains(term) &&
-                !evidence.Contains(" " + term + " ", StringComparison.Ordinal))
-            {
-                return false;
-            }
-        }
-
-        // Nếu câu hỏi và đoạn bằng chứng khớp cùng chủ đề chuẩn (sau khi quy đổi từ đồng nghĩa)
-        // và không vi phạm từ bắt buộc ở trên -> chấp nhận câu diễn đạt tương đương.
+        // Nếu câu hỏi và đoạn bằng chứng khớp cùng chủ đề chuẩn (sau khi quy đổi từ đồng nghĩa) -> chấp nhận.
         var canonicalTokens = VietnameseSynonyms.Groups.Select(g => g.CanonicalToken).ToHashSet(StringComparer.Ordinal);
         if (terms.Any(t => canonicalTokens.Contains(t) && evidence.Contains(" " + t + " ", StringComparison.Ordinal)))
+            return true;
+
+        // Nếu Reranker đánh giá mức liên quan cao (>= 0.70) và không vi phạm từ cấm ngoài phạm vi -> chấp nhận câu dài đời thường.
+        if (chunks.Max(c => c.Score) >= 0.70)
             return true;
 
         var matched = terms.Count(t => evidence.Contains(" " + t + " ", StringComparison.Ordinal));

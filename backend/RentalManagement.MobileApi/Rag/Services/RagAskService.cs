@@ -287,13 +287,37 @@ public class RagAskService(
             return cached;
         }
 
+        var effectiveSearchQuery = route.SearchQuery;
         var candidates = await hybridRetriever.RetrieveAsync(
-            landlordId, route.SearchQuery, limit: 15, cancellationToken);
+            landlordId, effectiveSearchQuery, limit: 15, cancellationToken);
         var topChunks = await rerankerService.RerankAsync(
-            route.SearchQuery, candidates, limit: 4, threshold: 0.35, cancellationToken);
+            effectiveSearchQuery, candidates, limit: 4, threshold: 0.35, cancellationToken);
 
         var insufficientEvidence = topChunks.Count == 0 ||
             (route.Intent == QueryIntent.PolicyQa && !EvidenceCoverage.Covers(route.NormalizedQuery, topChunks));
+
+        // Kỹ thuật Query Rewriting (slide 28): nếu câu hỏi đời thường/ẩn ý bị trượt ở lượt 1
+        // và không phải câu hỏi ngoài phạm vi rõ ràng -> nhờ LLM rút gọn thành từ khóa chuẩn rồi tìm lại 1 lần.
+        if (insufficientEvidence &&
+            route.Intent == QueryIntent.PolicyQa &&
+            !EvidenceCoverage.HasUnsatisfiedExplicitTerm(route.NormalizedQuery, topChunks))
+        {
+            var rewritten = await RewriteQueryWithLlmAsync(request.Question, cancellationToken);
+            if (!string.IsNullOrWhiteSpace(rewritten))
+            {
+                effectiveSearchQuery = VietnameseSynonyms.ExpandForSearch(QueryRouter.NormalizeVietnamese(rewritten));
+                var retryCandidates = await hybridRetriever.RetrieveAsync(
+                    landlordId, effectiveSearchQuery, limit: 15, cancellationToken);
+                var retryChunks = await rerankerService.RerankAsync(
+                    effectiveSearchQuery, retryCandidates, limit: 4, threshold: 0.35, cancellationToken);
+
+                if (retryChunks.Count > 0 && EvidenceCoverage.Covers(rewritten, retryChunks))
+                {
+                    topChunks = retryChunks;
+                    insufficientEvidence = false;
+                }
+            }
+        }
 
         if (insufficientEvidence)
         {
@@ -328,7 +352,7 @@ public class RagAskService(
             };
         }
 
-        var userPrompt = BuildUserPrompt(request.Question, route.SearchQuery, topChunks);
+        var userPrompt = BuildUserPrompt(request.Question, effectiveSearchQuery, topChunks);
         var llmResult = await llmGenerator.GenerateAsync(SystemPrompt, userPrompt, cancellationToken);
 
         string candidateAnswer;
@@ -629,5 +653,27 @@ public class RagAskService(
             sb.AppendLine($"• {hostelName} – Phòng {r.Code} ({r.Area:0.#}m²): {r.Rent:N0} đ/tháng (LH: {phone})");
         }
         return sb.ToString().Trim();
+    }
+
+    private async Task<string?> RewriteQueryWithLlmAsync(string rawQuestion, CancellationToken cancellationToken)
+    {
+        const string rewriteSystemPrompt = """
+            Bạn là bộ viết lại truy vấn (Query Rewriter) cho hệ thống tra cứu nội quy nhà trọ.
+            Nhiệm vụ: chuyển câu hỏi đời thường/ẩn ý của khách thành 1 cụm từ khóa tra cứu nội quy ngắn gọn bằng tiếng Việt (4–10 từ), KHÔNG giải thích, KHÔNG trả lời câu hỏi.
+            Ví dụ:
+            - "Tối đi nhậu tới 1h sáng về có vô nhà được không?" -> "giờ đóng cổng mở cổng ban đêm"
+            - "Bạn gái ghé ăn tối rồi sáng mai mới về có sao không?" -> "khách ở lại qua đêm tạm trú phụ thu"
+            """;
+
+        var result = await llmGenerator.GenerateAsync(
+            rewriteSystemPrompt,
+            $"Câu hỏi gốc: {rawQuestion.Trim()}",
+            cancellationToken);
+
+        if (!result.Success || string.IsNullOrWhiteSpace(result.Text))
+            return null;
+
+        var cleaned = result.Text.Trim().Trim('"', '\'', '`', '.', '?');
+        return cleaned.Length is >= 3 and <= 120 ? cleaned : null;
     }
 }
