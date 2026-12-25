@@ -42,7 +42,7 @@ class CitationPanel extends StatelessWidget {
             ),
             if (turn.provider.isNotEmpty)
               _MetaChip(
-                icon: Icons.auto_awesome_outlined,
+                icon: Icons.dns_outlined,
                 label: turn.provider,
                 backgroundColor: const Color(0xFFEAF2F8),
                 foregroundColor: const Color(0xFF1E5673),

@@ -25,10 +25,12 @@ class HomeView extends StatelessWidget {
             : 'Tìm phòng trọ';
 
     Widget body;
+    Widget? bottomBar;
+
     if (isLandlord) {
       final existing =
           Provider.of<HostelManagementViewModel?>(context, listen: false);
-      final roomView = existing != null
+      body = existing != null
           ? const RoomManagementView()
           : ChangeNotifierProvider(
               create: (ctx) => HostelManagementViewModel(
@@ -38,15 +40,47 @@ class HomeView extends StatelessWidget {
               ),
               child: const RoomManagementView(),
             );
-      body = Column(
-        children: [
-          _LandlordQuickBar(
-            onContracts: () => context.push('/contracts'),
-            onMeters: () => context.push('/billing/meters'),
-            onInvoices: () => context.push('/billing/invoices'),
-            onKnowledge: () => context.push('/knowledge'),
+      bottomBar = NavigationBar(
+        selectedIndex: 0,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        onDestinationSelected: (index) {
+          switch (index) {
+            case 1:
+              context.push('/contracts');
+            case 2:
+              context.push('/billing/meters');
+            case 3:
+              context.push('/billing/invoices');
+            case 4:
+              context.push('/knowledge');
+          }
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.meeting_room_outlined),
+            selectedIcon: Icon(Icons.meeting_room),
+            label: 'Phòng',
           ),
-          Expanded(child: roomView),
+          NavigationDestination(
+            icon: Icon(Icons.description_outlined),
+            selectedIcon: Icon(Icons.description),
+            label: 'Hợp đồng',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.electric_meter_outlined),
+            selectedIcon: Icon(Icons.electric_meter),
+            label: 'Điện nước',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Hóa đơn',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book),
+            label: 'Nội quy',
+          ),
         ],
       );
     } else if (isTenantWithContract) {
@@ -76,11 +110,47 @@ class HomeView extends StatelessWidget {
           Card(
             child: ListTile(
               leading: const Icon(Icons.forum_outlined, color: Color(0xFF087766)),
-              title: const Text('Trợ lý AI nội quy'),
-              subtitle: const Text('Hỏi đáp nội quy khu trọ bằng chữ hoặc giọng nói'),
+              title: const Text('Hỏi đáp nội quy'),
+              subtitle: const Text('Tra cứu nội quy khu trọ bằng chữ hoặc giọng nói'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/chat'),
             ),
+          ),
+        ],
+      );
+      bottomBar = NavigationBar(
+        selectedIndex: 0,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        onDestinationSelected: (index) {
+          switch (index) {
+            case 1:
+              context.push('/contracts');
+            case 2:
+              context.push('/billing/invoices');
+            case 3:
+              context.push('/chat');
+          }
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Trang chủ',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.description_outlined),
+            selectedIcon: Icon(Icons.description),
+            label: 'Hợp đồng',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Hóa đơn',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.forum_outlined),
+            selectedIcon: Icon(Icons.forum),
+            label: 'Hỏi đáp',
           ),
         ],
       );
@@ -130,59 +200,7 @@ class HomeView extends StatelessWidget {
         ],
       ),
       body: body,
-    );
-  }
-}
-
-class _LandlordQuickBar extends StatelessWidget {
-  const _LandlordQuickBar({
-    required this.onContracts,
-    required this.onMeters,
-    required this.onInvoices,
-    required this.onKnowledge,
-  });
-
-  final VoidCallback onContracts;
-  final VoidCallback onMeters;
-  final VoidCallback onInvoices;
-  final VoidCallback onKnowledge;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      color: Colors.white,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            ActionChip(
-              avatar: const Icon(Icons.electric_meter_outlined, size: 18),
-              label: const Text('Ghi điện nước'),
-              onPressed: onMeters,
-            ),
-            const SizedBox(width: 8),
-            ActionChip(
-              avatar: const Icon(Icons.receipt_long_outlined, size: 18),
-              label: const Text('Hóa đơn'),
-              onPressed: onInvoices,
-            ),
-            const SizedBox(width: 8),
-            ActionChip(
-              avatar: const Icon(Icons.description_outlined, size: 18),
-              label: const Text('Hợp đồng'),
-              onPressed: onContracts,
-            ),
-            const SizedBox(width: 8),
-            ActionChip(
-              avatar: const Icon(Icons.menu_book_outlined, size: 18),
-              label: const Text('Kho nội quy AI'),
-              onPressed: onKnowledge,
-            ),
-          ],
-        ),
-      ),
+      bottomNavigationBar: bottomBar,
     );
   }
 }
