@@ -83,6 +83,7 @@ public enum QueryIntent
 {
     PolicyQa,
     Greeting,
+    SmallTalk,
     PersonalRoomInfo,
     PromptInjection,
     BroadQuery
