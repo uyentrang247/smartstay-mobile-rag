@@ -37,12 +37,16 @@ public class RoomsController(RoomService roomService) : ControllerBase
 
     [HttpGet("my")]
     [Authorize(Roles = UserRoles.Landlord)]
-    public async Task<IActionResult> GetMyRooms(CancellationToken ct)
+    public async Task<IActionResult> GetMyRooms(
+        [FromQuery] string? status = null,
+        [FromQuery] int? floor = null,
+        [FromQuery] string? q = null,
+        CancellationToken ct = default)
     {
         var user = UserContext.FromHttpContext(HttpContext);
         if (user.LandlordId is null) return Forbid();
 
-        var data = await roomService.GetMyRoomsAsync(user.LandlordId.Value, ct);
+        var data = await roomService.GetMyRoomsAsync(user.LandlordId.Value, status, floor, q, ct);
         return Ok(ApiResponse<object>.Ok(data));
     }
 

@@ -28,6 +28,7 @@ class HomeView extends StatelessWidget {
     Widget? bottomBar;
 
     if (isLandlord) {
+
       final existing =
           Provider.of<HostelManagementViewModel?>(context, listen: false);
       body = existing != null
@@ -40,6 +41,11 @@ class HomeView extends StatelessWidget {
               ),
               child: const RoomManagementView(),
             );
+<<<<<<< HEAD
+
+      body = RoomManagementView(key: ValueKey(session.token));
+
+=======
       bottomBar = NavigationBar(
         selectedIndex: 0,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -83,6 +89,7 @@ class HomeView extends StatelessWidget {
           ),
         ],
       );
+>>>>>>> origin/dev
     } else if (isTenantWithContract) {
       body = ListView(
         padding: const EdgeInsets.all(16),
@@ -217,7 +224,10 @@ class HomeView extends StatelessWidget {
             ),
           if (session.isLoggedIn)
             IconButton(
-              onPressed: () => context.read<SessionStore>().signOut(),
+              onPressed: () {
+                context.read<HostelManagementViewModel>().clear();
+                context.read<SessionStore>().signOut();
+              },
               icon: const Icon(Icons.logout),
               tooltip: 'Đăng xuất',
             ),

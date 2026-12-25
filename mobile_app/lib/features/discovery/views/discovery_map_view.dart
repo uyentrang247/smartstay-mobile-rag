@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../core/utils/currency_formatter.dart';
 import '../models/discovery_models.dart';
 import '../viewmodels/discovery_viewmodel.dart';
 import 'room_list_view.dart';
@@ -24,10 +25,16 @@ class _DiscoveryMapViewState extends State<DiscoveryMapView> {
       final vm = context.read<DiscoveryViewModel>();
       await vm.initDiscovery();
       if (mounted) {
-        _mapController.move(vm.center, 14);
+        _mapController.move(vm.center, _zoomForRadius(vm.radiusKm));
       }
     });
   }
+
+  double _zoomForRadius(double km) => switch (km) {
+        <= 1.0 => 14.5,
+        <= 3.0 => 13.5,
+        _ => 12.6,
+      };
 
   Future<void> _openGoogleMaps(double lat, double lng) async {
     final uri = Uri.parse(
@@ -40,20 +47,6 @@ class _DiscoveryMapViewState extends State<DiscoveryMapView> {
     if (phone.trim().isEmpty) return;
     final uri = Uri.parse('tel:${phone.trim()}');
     await launchUrl(uri);
-  }
-
-  String _formatVnd(double amount) {
-    final intVal = amount.round();
-    final str = intVal.toString();
-    final buffer = StringBuffer();
-    for (int i = 0; i < str.length; i++) {
-      final reverseIndex = str.length - i;
-      buffer.write(str[i]);
-      if (reverseIndex > 1 && reverseIndex % 3 == 1) {
-        buffer.write('.');
-      }
-    }
-    return '${buffer.toString()} đ';
   }
 
   @override
@@ -78,7 +71,7 @@ class _DiscoveryMapViewState extends State<DiscoveryMapView> {
                       selected: vm.selectedLandmark == null,
                       onSelected: (_) async {
                         await vm.useCurrentGps();
-                        if (mounted) _mapController.move(vm.center, 14);
+                        if (mounted) _mapController.move(vm.center, _zoomForRadius(vm.radiusKm));
                       },
                     ),
                     const SizedBox(width: 8),
@@ -91,7 +84,9 @@ class _DiscoveryMapViewState extends State<DiscoveryMapView> {
                           selected: vm.selectedLandmark?.id == landmark.id,
                           onSelected: (_) async {
                             await vm.selectLandmark(landmark);
-                            if (mounted) _mapController.move(vm.center, 14);
+                            if (mounted) {
+                              _mapController.move(vm.center, _zoomForRadius(vm.radiusKm));
+                            }
                           },
                         ),
                       ),
@@ -110,7 +105,10 @@ class _DiscoveryMapViewState extends State<DiscoveryMapView> {
                       child: ChoiceChip(
                         label: Text('${km.toInt()} km'),
                         selected: vm.radiusKm == km,
-                        onSelected: (_) => vm.changeRadius(km),
+                        onSelected: (_) async {
+                          await vm.changeRadius(km);
+                          if (mounted) _mapController.move(vm.center, _zoomForRadius(km));
+                        },
                       ),
                     ),
                   const Spacer(),
@@ -133,7 +131,7 @@ class _DiscoveryMapViewState extends State<DiscoveryMapView> {
           ),
         ),
 
-        // Bản đồ flutter_map nhiều ghim
+        // Bản đồ flutter_map nhiều ghim + vòng tròn bán kính
         SizedBox(
           height: 250,
           child: Stack(
@@ -142,12 +140,24 @@ class _DiscoveryMapViewState extends State<DiscoveryMapView> {
                 mapController: _mapController,
                 options: MapOptions(
                   initialCenter: vm.center,
-                  initialZoom: 14,
+                  initialZoom: _zoomForRadius(vm.radiusKm),
                 ),
                 children: [
                   TileLayer(
                     urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.smartstay.rental_management_app',
+                  ),
+                  CircleLayer(
+                    circles: [
+                      CircleMarker(
+                        point: vm.center,
+                        radius: vm.radiusKm * 1000,
+                        useRadiusInMeter: true,
+                        color: Colors.teal.withValues(alpha: 0.10),
+                        borderColor: Colors.teal.withValues(alpha: 0.45),
+                        borderStrokeWidth: 1.5,
+                      ),
+                    ],
                   ),
                   MarkerLayer(
                     markers: [
@@ -167,8 +177,8 @@ class _DiscoveryMapViewState extends State<DiscoveryMapView> {
                         final isSelected = vm.selectedHostelId == hostel.id;
                         return Marker(
                           point: LatLng(hostel.latitude, hostel.longitude),
-                          width: 44,
-                          height: 44,
+                          width: 48,
+                          height: 48,
                           child: GestureDetector(
                             onTap: () {
                               vm.focusHostel(hostel.id);
@@ -180,7 +190,7 @@ class _DiscoveryMapViewState extends State<DiscoveryMapView> {
                             child: Icon(
                               Icons.location_on,
                               color: isSelected ? Colors.red : Colors.teal,
-                              size: isSelected ? 40 : 32,
+                              size: isSelected ? 42 : 34,
                             ),
                           ),
                         );
@@ -188,6 +198,32 @@ class _DiscoveryMapViewState extends State<DiscoveryMapView> {
                     ],
                   ),
                 ],
+              ),
+              Positioned(
+                left: 10,
+                top: 10,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.92),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
+                  ),
+                  child: Text(
+                    'Tìm thấy ${vm.hostels.length} khu trọ (${vm.radiusKm.toInt()} km)',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 10,
+                bottom: 10,
+                child: FloatingActionButton.small(
+                  heroTag: 'recenter_map_btn',
+                  tooltip: 'Về tâm tìm kiếm',
+                  onPressed: () => _mapController.move(vm.center, _zoomForRadius(vm.radiusKm)),
+                  child: const Icon(Icons.center_focus_strong),
+                ),
               ),
               if (vm.isLoadingMap)
                 const Positioned.fill(
@@ -232,7 +268,6 @@ class _DiscoveryMapViewState extends State<DiscoveryMapView> {
                         return _HostelCard(
                           hostel: hostel,
                           isSelected: isSelected,
-                          formatVnd: _formatVnd,
                           onTap: () {
                             vm.focusHostel(hostel.id);
                             _mapController.move(
@@ -265,7 +300,6 @@ class _HostelCard extends StatelessWidget {
   const _HostelCard({
     required this.hostel,
     required this.isSelected,
-    required this.formatVnd,
     required this.onTap,
     required this.onDirections,
     required this.onCall,
@@ -274,7 +308,6 @@ class _HostelCard extends StatelessWidget {
 
   final NearbyHostelModel hostel;
   final bool isSelected;
-  final String Function(double) formatVnd;
   final VoidCallback onTap;
   final VoidCallback onDirections;
   final VoidCallback onCall;
@@ -328,8 +361,21 @@ class _HostelCard extends StatelessWidget {
                     style: const TextStyle(color: Colors.teal, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(width: 12),
-                  Text(priceText, style: const TextStyle(fontWeight: FontWeight.w500)),
+                  Expanded(
+                    child: Text(
+                      priceText,
+                      style: const TextStyle(fontWeight: FontWeight.w500),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Điện ${formatVnd(hostel.electricityPrice)}/kWh • '
+                'Nước ${formatVnd(hostel.waterPrice)}/m³ • '
+                'DV ${hostel.serviceFee > 0 ? '${formatVnd(hostel.serviceFee)}/tháng' : 'Miễn phí'}',
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
               ),
               const SizedBox(height: 10),
               Wrap(

@@ -64,4 +64,32 @@ public class HostelsController(HostelService hostelService) : ControllerBase
             return BadRequest(ApiResponse<object>.Fail(ex.Message, 400));
         }
     }
+
+    [HttpPut("{id:long}")]
+    [Authorize(Roles = UserRoles.Landlord)]
+    public async Task<IActionResult> UpdateHostelById(long id, [FromBody] UpdateHostelRequest req, CancellationToken ct)
+    {
+        var user = UserContext.FromHttpContext(HttpContext);
+        if (user.LandlordId is null)
+            return Forbid();
+
+        var (data, error, statusCode) = await hostelService.UpdateHostelByIdAsync(user.LandlordId.Value, id, req, ct);
+        return error is not null
+            ? StatusCode(statusCode, ApiResponse<object>.Fail(error, statusCode))
+            : Ok(ApiResponse<object>.Ok(data, "Cập nhật thông tin khu trọ thành công."));
+    }
+
+    [HttpDelete("{id:long}")]
+    [Authorize(Roles = UserRoles.Landlord)]
+    public async Task<IActionResult> DeleteHostelById(long id, CancellationToken ct)
+    {
+        var user = UserContext.FromHttpContext(HttpContext);
+        if (user.LandlordId is null)
+            return Forbid();
+
+        var (_, error, statusCode) = await hostelService.DeleteHostelByIdAsync(user.LandlordId.Value, id, ct);
+        return error is not null
+            ? StatusCode(statusCode, ApiResponse<object>.Fail(error, statusCode))
+            : Ok(ApiResponse<object>.Ok(null, "Xóa khu trọ thành công."));
+    }
 }

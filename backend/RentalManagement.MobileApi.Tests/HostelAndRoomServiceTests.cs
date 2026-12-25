@@ -239,4 +239,201 @@ public class HostelAndRoomServiceTests
         Assert.True(deleted.Ok);
         Assert.Contains("/uploads/rooms/test.jpg", fakeStorage.DeletedPaths);
     }
+
+    [Fact]
+    public async Task MultiLandlordIsolation_ThreeLandlordsSeeOnlyOwnData_AndGuestSeesAllThree()
+    {
+        var conn = new SqliteConnection("DataSource=:memory:");
+        await conn.OpenAsync();
+        await using var _ = conn;
+
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(conn).Options;
+        await using var db = new AppDbContext(options);
+        await AppDbSeeder.SeedDevelopmentAsync(db);
+
+        var hostelService = new HostelService(db);
+        var roomService = new RoomService(db, new FakeFileStorageService());
+
+        // Guest xem bản đồ quanh ĐH Quy Nhơn (bán kính 5km) phải thấy đủ 3 khu trọ
+        var guestVisible = await hostelService.GetNearbyHostelsAsync(13.7588, 109.2187, 5);
+        Assert.Equal(3, guestVisible.Count);
+
+        var landlords = await db.Users
+            .Where(u => u.Role == UserRoles.Landlord)
+            .OrderBy(u => u.Id)
+            .ToListAsync();
+        Assert.Equal(3, landlords.Count);
+
+        // Chuyển qua lại giữa 3 tài khoản chủ trọ: mỗi chủ chỉ thấy đúng khu trọ & phòng của mình
+        var seenHostelIds = new HashSet<long>();
+        foreach (var landlord in landlords)
+        {
+            var myHostel = await hostelService.GetMyHostelAsync(landlord.Id);
+            Assert.NotNull(myHostel);
+            Assert.Equal(landlord.Id, myHostel!.LandlordId);
+            Assert.True(seenHostelIds.Add(myHostel.Id));
+
+            var myRooms = await roomService.GetMyRoomsAsync(landlord.Id);
+            Assert.Equal(2, myRooms.Count);
+            Assert.All(myRooms, r => Assert.Equal(myHostel.Id, r.HostelId));
+        }
+    }
+
+    [Fact]
+    public async Task CrossLandlordWriteAndDelete_HostelsAndRooms_Returns403()
+    {
+        var conn = new SqliteConnection("DataSource=:memory:");
+        await conn.OpenAsync();
+        await using var _ = conn;
+
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(conn).Options;
+        await using var db = new AppDbContext(options);
+        await AppDbSeeder.SeedDevelopmentAsync(db);
+
+        var landlords = await db.Users
+            .Where(u => u.Role == UserRoles.Landlord)
+            .OrderBy(u => u.Id)
+            .ToListAsync();
+        var landlord1 = landlords[0];
+        var landlord2 = landlords[1];
+
+        var hostel2 = await db.Hostels.FirstAsync(h => h.LandlordId == landlord2.Id);
+        var roomOfLandlord2 = await db.Rooms.FirstAsync(r => r.HostelId == hostel2.Id && r.Status == RoomStatuses.Available);
+
+        var hostelService = new HostelService(db);
+        var roomService = new RoomService(db, new FakeFileStorageService());
+
+        var updateHostelReq = new UpdateHostelRequest
+        {
+            Name = "Hack Hostel",
+            Address = "Hack Address",
+            Phone = "0999999999",
+            Latitude = 13.75,
+            Longitude = 109.22,
+            ElectricityPrice = 3000,
+            WaterPrice = 10000,
+            ServiceFee = 50000
+        };
+        var putHostel = await hostelService.UpdateHostelByIdAsync(landlord1.Id, hostel2.Id, updateHostelReq);
+        Assert.Equal(403, putHostel.StatusCode);
+
+        var deleteHostel = await hostelService.DeleteHostelByIdAsync(landlord1.Id, hostel2.Id);
+        Assert.Equal(403, deleteHostel.StatusCode);
+
+        var updateRoomReq = new UpsertRoomRequest
+        {
+            Code = "HACK",
+            Floor = 1,
+            Area = 20,
+            Rent = 1000000,
+            Deposit = 1000000,
+            Capacity = 2
+        };
+        var putRoom = await roomService.UpdateRoomAsync(landlord1.Id, roomOfLandlord2.Id, updateRoomReq);
+        Assert.Equal(403, putRoom.StatusCode);
+
+        var patchRoom = await roomService.UpdateRoomStatusAsync(landlord1.Id, roomOfLandlord2.Id, RoomStatuses.Maintenance);
+        Assert.Equal(403, patchRoom.StatusCode);
+
+        var deleteRoom = await roomService.DeleteRoomAsync(landlord1.Id, roomOfLandlord2.Id);
+        Assert.Equal(403, deleteRoom.StatusCode);
+
+        var deleteImage = await roomService.DeleteRoomImageAsync(landlord1.Id, roomOfLandlord2.Id, 999);
+        Assert.Equal(403, deleteImage.StatusCode);
+    }
+
+    [Fact]
+    public async Task ContractRoomStatusSync_CreateContractMarksOccupied_EndContractReleasesAvailable()
+    {
+        var (db, conn, landlordId, hostelId) = await CreateSeededDbAsync();
+        await using var _ = conn;
+        await using var __ = db;
+
+        var tenantId = await db.Users.Where(u => u.Role == UserRoles.Tenant).Select(u => u.Id).FirstAsync();
+        var room = new RoomEntity
+        {
+            HostelId = hostelId,
+            Code = "P301",
+            Floor = 3,
+            Area = 22,
+            Rent = 2300000,
+            Deposit = 2300000,
+            Capacity = 2,
+            Amenities = "Máy lạnh, Ban công",
+            Status = RoomStatuses.Available
+        };
+        db.Rooms.Add(room);
+        await db.SaveChangesAsync();
+
+        var service = new RoomService(db, new FakeFileStorageService());
+
+        // 1. Tạo HĐ -> chuyển phòng sang OCCUPIED
+        var occupied = await service.MarkRoomOccupiedForContractAsync(landlordId, room.Id);
+        Assert.True(occupied.Ok);
+        Assert.Equal(RoomStatuses.Occupied, (await db.Rooms.FindAsync(room.Id))!.Status);
+
+        var contract = new TenancyContract
+        {
+            LandlordId = landlordId,
+            RoomId = room.Id,
+            TenantId = tenantId,
+            StartDate = DateTime.UtcNow.Date,
+            EndDate = DateTime.UtcNow.Date.AddMonths(6),
+            Rent = room.Rent,
+            Deposit = room.Deposit,
+            Status = ContractStatuses.Active
+        };
+        db.TenancyContracts.Add(contract);
+        await db.SaveChangesAsync();
+
+        // 2. Phòng OCCUPIED không được đổi tay sang Trống hoặc Bảo trì
+        var blockAvailable = await service.UpdateRoomStatusAsync(landlordId, room.Id, RoomStatuses.Available);
+        Assert.Equal(400, blockAvailable.StatusCode);
+        var blockMaint = await service.UpdateRoomStatusAsync(landlordId, room.Id, RoomStatuses.Maintenance);
+        Assert.Equal(400, blockMaint.StatusCode);
+
+        // Chưa kết thúc HĐ thì không được release phòng
+        var blockRelease = await service.ReleaseRoomOnContractEndedAsync(landlordId, room.Id);
+        Assert.False(blockRelease.Ok);
+        Assert.Equal(409, blockRelease.StatusCode);
+
+        // 3. Kết thúc HĐ -> phòng về AVAILABLE và có thể đổi tay lại
+        contract.Status = ContractStatuses.Ended;
+        await db.SaveChangesAsync();
+
+        var released = await service.ReleaseRoomOnContractEndedAsync(landlordId, room.Id);
+        Assert.True(released.Ok);
+        Assert.Equal(RoomStatuses.Available, (await db.Rooms.FindAsync(room.Id))!.Status);
+
+        var canMaintainNow = await service.UpdateRoomStatusAsync(landlordId, room.Id, RoomStatuses.Maintenance);
+        Assert.Equal(200, canMaintainNow.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetMyRoomsAsync_SupportsStatusFloorAndKeywordFilter()
+    {
+        var (db, conn, landlordId, hostelId) = await CreateSeededDbAsync();
+        await using var _ = conn;
+        await using var __ = db;
+
+        db.Rooms.AddRange(
+            new RoomEntity { HostelId = hostelId, Code = "P101", Floor = 1, Area = 20, Rent = 1800000, Deposit = 1800000, Capacity = 2, Amenities = "Máy lạnh, Wi-Fi", Status = RoomStatuses.Available },
+            new RoomEntity { HostelId = hostelId, Code = "P201", Floor = 2, Area = 24, Rent = 2200000, Deposit = 2200000, Capacity = 2, Amenities = "Ban công", Status = RoomStatuses.Occupied },
+            new RoomEntity { HostelId = hostelId, Code = "P202", Floor = 2, Area = 22, Rent = 2000000, Deposit = 2000000, Capacity = 2, Amenities = "Gác lửng", Status = RoomStatuses.Maintenance }
+        );
+        await db.SaveChangesAsync();
+
+        var service = new RoomService(db, new FakeFileStorageService());
+
+        var onlyMaint = await service.GetMyRoomsAsync(landlordId, status: RoomStatuses.Maintenance);
+        Assert.Single(onlyMaint);
+        Assert.Equal("P202", onlyMaint[0].Code);
+
+        var floor2 = await service.GetMyRoomsAsync(landlordId, floor: 2);
+        Assert.Equal(2, floor2.Count);
+
+        var searchAmenity = await service.GetMyRoomsAsync(landlordId, q: "máy lạnh");
+        Assert.Single(searchAmenity);
+        Assert.Equal("P101", searchAmenity[0].Code);
+    }
 }
