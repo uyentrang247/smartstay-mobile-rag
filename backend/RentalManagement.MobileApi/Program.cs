@@ -63,6 +63,7 @@ builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection(Gemin
 builder.Services.Configure<LlmOptions>(builder.Configuration.GetSection(LlmOptions.SectionName));
 builder.Services.AddSingleton<RagVectorStore>();
 builder.Services.AddSingleton<RagResponseCache>();
+builder.Services.AddSingleton<RedisRagCacheService>();
 builder.Services.AddSingleton<DocumentExtractor>();
 builder.Services.AddSingleton<TextChunker>();
 builder.Services.AddSingleton<QueryRouter>();

@@ -5,13 +5,22 @@ namespace RentalManagement.MobileApi.Rag.Services;
 
 public sealed record RetrievedChunk(KnowledgeChunkRecord Chunk, double Score);
 
-public class HybridRetriever(RagVectorStore store, IEmbeddingClient embeddingClient)
+public class HybridRetriever(RagVectorStore store, IEmbeddingClient embeddingClient,
+    RedisRagCacheService? redisCache = null)
 {
     public async Task<IReadOnlyList<RetrievedChunk>> RetrieveAsync(long landlordId, string query, int limit = 15, CancellationToken cancellationToken = default)
     {
         if (landlordId <= 0 || string.IsNullOrWhiteSpace(query)) return [];
         var sparse = store.SearchFts(landlordId, query, 100).Select(x => x.Chunk).ToList();
-        var vector = await embeddingClient.EmbedAsync(query, cancellationToken);
+        var embeddingKey = redisCache is null ? null : RedisRagCacheService.Key(
+            "emb", landlordId, store.GetActivePolicyVersion(landlordId), $"{embeddingClient.ModelName}\n{query}");
+        var vector = embeddingKey is null ? null : await redisCache!.GetAsync<float[]>(embeddingKey, cancellationToken);
+        if (vector is null)
+        {
+            vector = await embeddingClient.EmbedAsync(query, cancellationToken);
+            if (embeddingKey is not null && vector is { Length: > 0 })
+                await redisCache!.SetAsync(embeddingKey, vector, cancellationToken);
+        }
         var dense = vector is null ? [] : store.GetActiveEmbeddedChunks(landlordId, embeddingClient.ModelName)
             .Where(x => x.Embedding?.Length == vector.Length)
             .Select(x => new { Chunk = x, Score = Cosine(vector, x.Embedding!) })
