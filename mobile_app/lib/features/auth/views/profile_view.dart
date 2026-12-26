@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/session/session_store.dart';
 import '../viewmodels/auth_viewmodel.dart';
 
 class ProfileView extends StatefulWidget {
@@ -12,15 +13,37 @@ class ProfileView extends StatefulWidget {
 class _ProfileViewState extends State<ProfileView> {
   final currentPassword = TextEditingController();
   final newPassword = TextEditingController();
+  bool _obscureCurrent = true;
+  bool _obscureNew = true;
+
   @override
-  void initState() { super.initState(); WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) context.read<AuthViewModel>().loadProfile(); }); }
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<AuthViewModel>().loadProfile();
+    });
+  }
+
   @override
-  void dispose() { currentPassword.dispose(); newPassword.dispose(); super.dispose(); }
+  void dispose() {
+    currentPassword.dispose();
+    newPassword.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final model = context.watch<AuthViewModel>();
+    final session = context.watch<SessionStore>();
     final profile = model.profile;
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+
+    final fullName = '${profile?['fullName'] ?? 'Người dùng'}';
+    final initial =
+        fullName.trim().isNotEmpty ? fullName.trim()[0].toUpperCase() : 'U';
+    final roleLabel = session.role == 'LANDLORD' ? 'Chủ trọ' : 'Khách thuê';
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -34,27 +57,218 @@ class _ProfileViewState extends State<ProfileView> {
             }
           },
         ),
-        title: const Text('Hồ sơ'),
+        title: const Text('Hồ sơ cá nhân'),
       ),
-      body: ListView(padding: const EdgeInsets.all(20), children: [
-        if (model.isLoading) const LinearProgressIndicator(),
-        if (model.errorMessage != null) Text(model.errorMessage!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-        if (profile != null) ...[
-          ListTile(title: const Text('Họ tên'), subtitle: Text('${profile['fullName'] ?? ''}')),
-          ListTile(title: const Text('Số điện thoại'), subtitle: Text('${profile['phone'] ?? ''}')),
-          ListTile(title: const Text('Email'), subtitle: Text('${profile['email'] ?? ''}')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (model.isLoading) const LinearProgressIndicator(),
+          if (model.errorMessage != null)
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFDECEC),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                model.errorMessage!,
+                style: const TextStyle(color: Color(0xFFB42318), fontSize: 13),
+              ),
+            ),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 26,
+                        backgroundColor: primary,
+                        child: Text(
+                          initial,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              fullName,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE6F4EE),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                roleLabel,
+                                style: TextStyle(
+                                  color: primary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 24),
+                  _InfoRow(
+                    icon: Icons.phone_outlined,
+                    label: 'Số điện thoại',
+                    value: '${profile?['phone'] ?? '—'}',
+                  ),
+                  const SizedBox(height: 10),
+                  _InfoRow(
+                    icon: Icons.email_outlined,
+                    label: 'Email',
+                    value: '${profile?['email'] ?? '—'}',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Đổi mật khẩu',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: currentPassword,
+                    obscureText: _obscureCurrent,
+                    decoration: InputDecoration(
+                      labelText: 'Mật khẩu hiện tại',
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscureCurrent
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                        onPressed: () =>
+                            setState(() => _obscureCurrent = !_obscureCurrent),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: newPassword,
+                    obscureText: _obscureNew,
+                    decoration: InputDecoration(
+                      labelText: 'Mật khẩu mới',
+                      prefixIcon: const Icon(Icons.key_outlined),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscureNew
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                        onPressed: () =>
+                            setState(() => _obscureNew = !_obscureNew),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: model.isLoading
+                        ? null
+                        : () async {
+                            final success = await context
+                                .read<AuthViewModel>()
+                                .changePassword(
+                                  currentPassword.text,
+                                  newPassword.text,
+                                );
+                            if (success && context.mounted) {
+                              currentPassword.clear();
+                              newPassword.clear();
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Đã đổi mật khẩu thành công'),
+                                ),
+                              );
+                            }
+                          },
+                    child: const Text('Lưu mật khẩu'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFFB42318),
+              side: const BorderSide(color: Color(0xFFF3C6C6)),
+            ),
+            onPressed: () async {
+              await context.read<SessionStore>().signOut();
+              if (context.mounted) context.go('/');
+            },
+            icon: const Icon(Icons.logout, size: 18),
+            label: const Text('Đăng xuất'),
+          ),
         ],
-        const SizedBox(height: 24),
-        Text('Đổi mật khẩu', style: Theme.of(context).textTheme.titleMedium),
-        TextField(controller: currentPassword, obscureText: true, decoration: const InputDecoration(labelText: 'Mật khẩu hiện tại')),
-        const SizedBox(height: 12),
-        TextField(controller: newPassword, obscureText: true, decoration: const InputDecoration(labelText: 'Mật khẩu mới')),
-        const SizedBox(height: 12),
-        FilledButton(onPressed: model.isLoading ? null : () async {
-          final success = await context.read<AuthViewModel>().changePassword(currentPassword.text, newPassword.text);
-          if (success && context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã đổi mật khẩu')));
-        }, child: const Text('Lưu mật khẩu')),
-      ]),
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: const Color(0xFF5F6D68)),
+        const SizedBox(width: 10),
+        Text(
+          '$label: ',
+          style: const TextStyle(color: Color(0xFF5F6D68), fontSize: 13.5),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+          ),
+        ),
+      ],
     );
   }
 }
