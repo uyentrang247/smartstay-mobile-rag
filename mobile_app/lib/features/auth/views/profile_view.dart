@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../viewmodels/auth_viewmodel.dart';
 
@@ -21,7 +22,20 @@ class _ProfileViewState extends State<ProfileView> {
     final model = context.watch<AuthViewModel>();
     final profile = model.profile;
     return Scaffold(
-      appBar: AppBar(title: const Text('Hồ sơ')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Quay lại',
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/');
+            }
+          },
+        ),
+        title: const Text('Hồ sơ'),
+      ),
       body: ListView(padding: const EdgeInsets.all(20), children: [
         if (model.isLoading) const LinearProgressIndicator(),
         if (model.errorMessage != null) Text(model.errorMessage!, style: TextStyle(color: Theme.of(context).colorScheme.error)),

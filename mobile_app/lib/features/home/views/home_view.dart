@@ -207,7 +207,7 @@ class HomeView extends StatelessWidget {
             ),
           if (session.isLoggedIn)
             IconButton(
-              onPressed: () => context.go('/profile'),
+              onPressed: () => context.push('/profile'),
               icon: const Icon(Icons.person_outline),
               tooltip: 'Hồ sơ',
             ),
