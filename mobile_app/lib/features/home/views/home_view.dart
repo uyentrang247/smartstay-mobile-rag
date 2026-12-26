@@ -41,11 +41,6 @@ class HomeView extends StatelessWidget {
               ),
               child: const RoomManagementView(),
             );
-<<<<<<< HEAD
-
-      body = RoomManagementView(key: ValueKey(session.token));
-
-=======
       bottomBar = NavigationBar(
         selectedIndex: 0,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -89,7 +84,6 @@ class HomeView extends StatelessWidget {
           ),
         ],
       );
->>>>>>> origin/dev
     } else if (isTenantWithContract) {
       body = ListView(
         padding: const EdgeInsets.all(16),
