@@ -22,7 +22,8 @@ public class RagAskService(
     RerankerService rerankerService,
     ILlmGenerator llmGenerator,
     AnswerVerifier answerVerifier,
-    RagResponseCache? responseCache = null)
+    RagResponseCache? responseCache = null,
+    RedisRagCacheService? redisCache = null)
 {
     private const string SystemPrompt = """
         Bạn là trợ lý AI của khu nhà trọ, trả lời ngắn gọn, dễ đọc trên màn hình điện thoại bằng tiếng Việt.
@@ -271,16 +272,24 @@ public class RagAskService(
             };
         }
 
-        var canUseCache = responseCache is not null &&
+        var canUseCache = (responseCache is not null || redisCache is not null) &&
                           !route.UsedFollowUpContext &&
                           route.Intent is QueryIntent.PolicyQa or QueryIntent.BroadQuery;
 
-        if (canUseCache && responseCache!.TryGet(landlordId, policyVersion, route.NormalizedQuery, out var cached) && cached is not null)
+        var answerKey = RedisRagCacheService.Key("ans", landlordId, policyVersion, route.NormalizedQuery);
+        var cached = canUseCache && redisCache is not null
+            ? await redisCache.GetAsync<AskQuestionResponse>(answerKey, cancellationToken)
+            : null;
+        var redisHit = cached is not null;
+        if (canUseCache && cached is null)
+            responseCache?.TryGet(landlordId, policyVersion, route.NormalizedQuery, out cached);
+
+        if (cached is not null)
         {
             stopwatch.Stop();
             cached.CacheHit = true;
             cached.LatencyMs = stopwatch.ElapsedMilliseconds;
-            cached.Provider = "CacheHit";
+            cached.Provider = redisHit ? "Redis" : "CacheHit";
             vectorStore.SaveChatTurn(
                 landlordId, tenantUserId, request.Question, cached.Answer,
                 cached.Provider, cached.LatencyMs, cacheHit: true, cached.Citations);
@@ -400,7 +409,11 @@ public class RagAskService(
         };
 
         if (canUseCache && verification.IsGrounded)
-            responseCache!.Set(landlordId, policyVersion, route.NormalizedQuery, finalResponse);
+        {
+            responseCache?.Set(landlordId, policyVersion, route.NormalizedQuery, finalResponse);
+            if (redisCache is not null)
+                await redisCache.SetAsync(answerKey, finalResponse, cancellationToken);
+        }
 
         return finalResponse;
     }

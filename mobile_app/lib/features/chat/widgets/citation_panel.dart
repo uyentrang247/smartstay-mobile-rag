@@ -36,7 +36,9 @@ class CitationPanel extends StatelessWidget {
               icon: turn.cacheHit
                   ? Icons.check_circle_outline
                   : Icons.sync_outlined,
-              label: turn.cacheHit ? 'Redis HIT' : 'Redis MISS',
+              label: turn.cacheHit
+                  ? (turn.provider == 'CacheHit' ? 'Cache RAM HIT' : 'Redis HIT')
+                  : 'Cache MISS',
               backgroundColor: cacheBg,
               foregroundColor: cacheColor,
             ),

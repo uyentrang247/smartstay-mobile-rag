@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../notifications/views/notification_bell.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/session/session_store.dart';
 import '../../discovery/repositories/discovery_repository.dart';
@@ -41,11 +42,6 @@ class HomeView extends StatelessWidget {
               ),
               child: const RoomManagementView(),
             );
-<<<<<<< HEAD
-
-      body = RoomManagementView(key: ValueKey(session.token));
-
-=======
       bottomBar = NavigationBar(
         selectedIndex: 0,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -89,7 +85,6 @@ class HomeView extends StatelessWidget {
           ),
         ],
       );
->>>>>>> origin/dev
     } else if (isTenantWithContract) {
       body = ListView(
         padding: const EdgeInsets.all(16),
@@ -217,11 +212,7 @@ class HomeView extends StatelessWidget {
               tooltip: 'Hồ sơ',
             ),
           if (session.activeContract || isLandlord)
-            const IconButton(
-              onPressed: null,
-              icon: Icon(Icons.notifications_outlined),
-              tooltip: 'Thông báo',
-            ),
+            NotificationBell(key: ValueKey(session.token)),
           if (session.isLoggedIn)
             IconButton(
               onPressed: () {
