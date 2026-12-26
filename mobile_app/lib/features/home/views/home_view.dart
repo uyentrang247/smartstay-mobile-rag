@@ -86,39 +86,118 @@ class HomeView extends StatelessWidget {
         ],
       );
     } else if (isTenantWithContract) {
+      final primary = Theme.of(context).colorScheme.primary;
       body = ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            child: ListTile(
-              leading: Icon(Icons.description_outlined,
-                  color: Theme.of(context).colorScheme.primary),
-              title: const Text('Hợp đồng của tôi'),
-              subtitle: const Text('Xem chi tiết phòng thuê và người ở ghép'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/contracts'),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: primary,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  radius: 24,
+                  backgroundColor: Colors.white24,
+                  child: Icon(Icons.home_rounded, color: Colors.white, size: 26),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Xin chào, Khách thuê',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Hợp đồng đang hiệu lực · SmartStay',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.88),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              leading: Icon(Icons.receipt_long_outlined,
-                  color: Theme.of(context).colorScheme.primary),
-              title: const Text('Hóa đơn & VietQR'),
-              subtitle: const Text('Xem tiền điện nước hàng tháng và mã QR thanh toán'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/billing/invoices'),
+          const SizedBox(height: 18),
+          const Text(
+            'Chức năng chính',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF18201D),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 1.22,
+            children: [
+              _QuickActionTile(
+                icon: Icons.description_outlined,
+                color: primary,
+                title: 'Hợp đồng',
+                subtitle: 'Phòng thuê & ở ghép',
+                onTap: () => context.push('/contracts'),
+              ),
+              _QuickActionTile(
+                icon: Icons.receipt_long_outlined,
+                color: const Color(0xFF1D4ED8),
+                title: 'Hóa đơn & QR',
+                subtitle: 'Điện nước & VietQR',
+                onTap: () => context.push('/billing/invoices'),
+              ),
+              _QuickActionTile(
+                icon: Icons.build_outlined,
+                color: const Color(0xFFD97706),
+                title: 'Báo hỏng',
+                subtitle: 'Gửi phiếu sửa chữa',
+                onTap: () => context.push('/maintenance'),
+              ),
+              _QuickActionTile(
+                icon: Icons.forum_outlined,
+                color: const Color(0xFF0F766E),
+                title: 'Hỏi đáp nội quy',
+                subtitle: 'Gõ chữ hoặc giọng nói',
+                onTap: () => context.push('/chat'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'Tiện ích khác',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF18201D),
+            ),
+          ),
+          const SizedBox(height: 10),
           Card(
             child: ListTile(
-              leading: Icon(Icons.forum_outlined,
-                  color: Theme.of(context).colorScheme.primary),
-              title: const Text('Hỏi đáp nội quy'),
-              subtitle: const Text('Tra cứu nội quy khu trọ bằng chữ hoặc giọng nói'),
+              leading: Icon(Icons.person_outline, color: primary),
+              title: const Text(
+                'Hồ sơ & Đổi mật khẩu',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: const Text('Xem thông tin tài khoản đang đăng nhập'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/chat'),
+              onTap: () => context.push('/profile'),
             ),
           ),
         ],
@@ -205,6 +284,12 @@ class HomeView extends StatelessWidget {
               icon: const Icon(Icons.login),
               label: const Text('Đăng nhập'),
             ),
+          if (isLandlord)
+            IconButton(
+              onPressed: () => context.push('/maintenance'),
+              icon: const Icon(Icons.build_outlined),
+              tooltip: 'Báo hỏng',
+            ),
           if (session.isLoggedIn)
             IconButton(
               onPressed: () => context.push('/profile'),
@@ -226,6 +311,73 @@ class HomeView extends StatelessWidget {
       ),
       body: body,
       bottomNavigationBar: bottomBar,
+    );
+  }
+}
+
+class _QuickActionTile extends StatelessWidget {
+  const _QuickActionTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: color, size: 22),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF5F6D68),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
