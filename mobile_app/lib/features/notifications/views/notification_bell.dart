@@ -25,7 +25,9 @@ class _NotificationBellState extends State<NotificationBell> {
       builder: (_) => _NotificationList(repository: repository),
     );
     if (!mounted) return;
-    setState(() => unread = repository.unreadCount());
+    setState(() {
+      unread = repository.unreadCount();
+    });
     if (target != null) context.push(target);
   }
 
@@ -76,7 +78,7 @@ class _NotificationListState extends State<_NotificationList> {
       if (route != null) {
         Navigator.of(context).pop(route);
       } else {
-        setState(() => items = widget.repository.list());
+        reload();
       }
     } catch (_) {
       if (mounted) {
@@ -100,7 +102,7 @@ class _NotificationListState extends State<_NotificationList> {
         if (snapshot.hasError) {
           return Center(
             child: TextButton(
-              onPressed: () => setState(() => items = widget.repository.list()),
+              onPressed: reload,
               child: const Text('Không tải được thông báo. Thử lại'),
             ),
           );
@@ -128,4 +130,10 @@ class _NotificationListState extends State<_NotificationList> {
       },
     ),
   );
+
+  void reload() {
+    setState(() {
+      items = widget.repository.list();
+    });
+  }
 }
