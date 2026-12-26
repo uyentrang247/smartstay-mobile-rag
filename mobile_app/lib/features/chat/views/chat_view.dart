@@ -38,7 +38,9 @@ class _ChatViewState extends State<ChatView> {
 
     final vm = context.read<ChatViewModel>();
     if (preset == null) _inputController.clear();
-    final ok = await vm.sendQuestion(text);
+    final future = vm.sendQuestion(text);
+    _scrollToBottom();
+    final ok = await future;
     if (ok && mounted) _scrollToBottom();
   }
 
@@ -97,7 +99,7 @@ class _ChatViewState extends State<ChatView> {
           Expanded(
             child: vm.isLoading
                 ? const Center(child: CircularProgressIndicator())
-                : vm.turns.isEmpty
+                : vm.turns.isEmpty && vm.pendingQuestion == null
                     ? _EmptyChatState(
                         isGuestMode: vm.isGuestMode,
                         suggestions: vm.suggestedFollowUps,
@@ -106,9 +108,16 @@ class _ChatViewState extends State<ChatView> {
                     : ListView.builder(
                         controller: _scrollController,
                         padding: const EdgeInsets.all(16),
-                        itemCount: vm.turns.length,
-                        itemBuilder: (context, index) =>
-                            _TurnItem(turn: vm.turns[index]),
+                        itemCount:
+                            vm.turns.length + (vm.pendingQuestion != null ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index < vm.turns.length) {
+                            return _TurnItem(turn: vm.turns[index]);
+                          }
+                          return _PendingTurnItem(
+                            question: vm.pendingQuestion!,
+                          );
+                        },
                       ),
           ),
           if (vm.turns.isNotEmpty && vm.suggestedFollowUps.isNotEmpty)
@@ -357,6 +366,86 @@ class _TurnItem extends StatelessWidget {
                     ],
                   ),
                   CitationPanel(turn: turn),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PendingTurnItem extends StatelessWidget {
+  const _PendingTurnItem({required this.question});
+
+  final String question;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 300),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: primary,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(14),
+                  topRight: Radius.circular(14),
+                  bottomLeft: Radius.circular(14),
+                  bottomRight: Radius.circular(4),
+                ),
+              ),
+              child: Text(
+                question,
+                style: const TextStyle(color: Colors.white),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 280),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(14),
+                  topRight: Radius.circular(14),
+                  bottomRight: Radius.circular(14),
+                  bottomLeft: Radius.circular(4),
+                ),
+                border: Border.all(color: const Color(0xFFE2E8E5)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: primary,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Flexible(
+                    child: Text(
+                      'Đang tra cứu và soạn câu trả lời...',
+                      style: TextStyle(
+                        color: Color(0xFF5F6D68),
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
