@@ -35,6 +35,7 @@ class ChatViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool _isSending = false;
   bool _isListening = false;
+  String? _pendingQuestion;
   String? _errorMessage;
   String? _voiceNotice;
   List<String> _suggestedFollowUps;
@@ -43,6 +44,7 @@ class ChatViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isSending => _isSending;
   bool get isListening => _isListening;
+  String? get pendingQuestion => _pendingQuestion;
   String? get errorMessage => _errorMessage;
   String? get voiceNotice => _voiceNotice;
   List<String> get suggestedFollowUps => List.unmodifiable(_suggestedFollowUps);
@@ -71,6 +73,7 @@ class ChatViewModel extends ChangeNotifier {
     if (question.isEmpty || _isSending) return false;
 
     final previousQuestion = _turns.isNotEmpty ? _turns.last.question : null;
+    _pendingQuestion = question;
     _isSending = true;
     _errorMessage = null;
     _voiceNotice = null;
@@ -107,6 +110,7 @@ class ChatViewModel extends ChangeNotifier {
       _errorMessage = _cleanMessage(e);
       return false;
     } finally {
+      _pendingQuestion = null;
       _isSending = false;
       notifyListeners();
     }
