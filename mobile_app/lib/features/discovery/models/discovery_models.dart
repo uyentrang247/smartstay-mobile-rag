@@ -1,3 +1,15 @@
+class GeocodedPlace {
+  final String displayName;
+  final double latitude;
+  final double longitude;
+
+  const GeocodedPlace({
+    required this.displayName,
+    required this.latitude,
+    required this.longitude,
+  });
+}
+
 class LandmarkModel {
   final int id;
   final String name;
