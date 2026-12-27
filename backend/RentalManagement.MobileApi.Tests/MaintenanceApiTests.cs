@@ -239,7 +239,7 @@ public sealed class MaintenanceApiTests : IDisposable
         using var form = new MultipartFormDataContent
         {
             { new StringContent(roomId.ToString()), "roomId" },
-            { new StringContent("Khách thuê 1"), "fullName" },
+            { new StringContent("Khách Thuê Một"), "fullName" },
             { new StringContent("0910000001"), "phone" },
             { new StringContent("tenant1@example.invalid"), "email" },
             { new StringContent("079200000001"), "citizenId" },

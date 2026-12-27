@@ -110,7 +110,7 @@ class _ContractCard extends StatelessWidget {
       title: Text('Phòng ${contract.roomCode} · ${contract.tenantName}'),
       subtitle: Text(
         '${contract.tenantPhone}\n'
-        '${formatDate(contract.startDate)} – ${formatDate(contract.endDate)}\n'
+        '${formatDate(contract.startDate)} – ${formatDate(contract.endDate)}${contract.isOverdue ? ' · Quá hạn' : ''}\n'
         '${formatMoney(contract.rent)}/tháng',
       ),
       isThreeLine: true,
