@@ -146,6 +146,14 @@ public partial class ContractService(
                 // Có thể có thông báo tạo sau khi HĐ cũ kết thúc (VD: chủ trọ cũ xác nhận đã thu tiền).
                 await HideNotificationsAsync(tenant.Id, ct);
             }
+            // Một người không được đứng tên 2 hợp đồng hiệu lực bằng 2 số điện thoại khác nhau.
+            var citizenHasContract = await (from profileOfOther in db.TenantProfiles
+                                            join active in db.TenancyContracts on profileOfOther.UserId equals active.TenantId
+                                            where profileOfOther.CitizenId == citizenId && active.Status == ContractStatuses.Active && !active.IsDeleted
+                                            select active.Id).AnyAsync(ct);
+            if (citizenHasContract)
+                throw new InvalidOperationException("Số CCCD này đang đứng tên một hợp đồng hiệu lực khác.");
+
             tenant.LandlordId = landlordId;
             await db.SaveChangesAsync(ct);
 
@@ -415,7 +423,8 @@ public partial class ContractService(
     private static string RequireName(string? value)
     {
         var name = value?.Trim() ?? "";
-        return name.Length is >= 2 and <= 100 ? name : throw new ArgumentException("Họ tên phải từ 2 đến 100 ký tự.");
+        return name.Length is >= 2 and <= 100 && NameRegex().IsMatch(name)
+            ? name : throw new ArgumentException("Họ tên phải từ 2 đến 100 ký tự, chỉ gồm chữ cái và khoảng trắng.");
     }
 
     private static string RequirePhone(string? value)
@@ -433,7 +442,7 @@ public partial class ContractService(
     private static string RequireEmail(string? value)
     {
         var email = value?.Trim().ToLowerInvariant() ?? "";
-        return MailAddress.TryCreate(email, out var parsed) && parsed.Address == email
+        return MailAddress.TryCreate(email, out var parsed) && parsed.Address == email && parsed.Host.Contains('.')
             ? email : throw new ArgumentException("Email không hợp lệ.");
     }
 
@@ -442,6 +451,10 @@ public partial class ContractService(
         if (months is < 1 or > MaxDurationMonths)
             throw new ArgumentException($"Thời hạn phải từ 1 đến {MaxDurationMonths} tháng.");
     }
+
+    // Chữ cái mọi ngôn ngữ kèm dấu (tên tiếng Việt), cho phép dấu cách, chấm, nháy và gạch nối.
+    [GeneratedRegex(@"\A[\p{L}\p{M} .'-]+\z")]
+    private static partial Regex NameRegex();
 
     [GeneratedRegex(@"\A0[0-9]{9}\z")]
     private static partial Regex PhoneRegex();

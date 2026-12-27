@@ -9,6 +9,7 @@ import 'package:rental_management_app/core/router/app_router.dart';
 import 'package:rental_management_app/core/network/api_client.dart';
 import 'package:rental_management_app/core/services/media_service.dart';
 import 'package:rental_management_app/core/session/session_store.dart';
+import 'package:rental_management_app/features/contracts/models/contract.dart';
 import 'package:rental_management_app/features/contracts/models/contract_rules.dart';
 import 'package:rental_management_app/features/contracts/repositories/contract_repository.dart';
 import 'package:rental_management_app/features/contracts/viewmodels/contract_detail_viewmodel.dart';
@@ -65,6 +66,9 @@ Widget landlordApp(Widget child) => ChangeNotifierProvider(
 
 void main() {
   test('Quy tắc nhập liệu khớp với Backend', () {
+    expect(validateName('Nguyễn Thị Ánh'), isNull);
+    expect(validateName('12345'), isNotNull);
+    expect(validateName('A'), isNotNull);
     expect(validatePhone('0987654321'), isNull);
     expect(validatePhone('987654321'), isNotNull);
     expect(validatePhone('09876543210'), isNotNull);
@@ -77,6 +81,16 @@ void main() {
     expect(validateRent('0'), isNotNull);
     expect(formatMoney(1800000), '1.800.000 đ');
     expect(formatMoney(500), '500 đ');
+  });
+
+  test('Chỉ HĐ đang hiệu lực đã qua ngày kết thúc mới là quá hạn', () {
+    ContractSummary contract(int days, String status) => ContractSummary(
+      id: 1, roomCode: '101', tenantName: 'A', tenantPhone: '', startDate: DateTime(2020), //
+      endDate: DateTime.now().add(Duration(days: days)), rent: 1, status: status,
+    );
+    expect(contract(-1, 'ACTIVE').isOverdue, isTrue);
+    expect(contract(0, 'ACTIVE').isOverdue, isFalse);
+    expect(contract(-1, 'ENDED').isOverdue, isFalse);
   });
 
   test('Kết thúc HĐ còn nợ trả về cảnh báo, không coi là lỗi', () async {

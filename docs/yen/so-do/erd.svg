@@ -1,0 +1,565 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1910" height="1600" viewBox="0 0 1910 1600" font-family="Segoe UI, Arial, sans-serif"><rect x="0" y="0" width="1910" height="1600" rx="0" fill="#fff" stroke="none" stroke-width="1.3"/><text x="40" y="46" font-size="26" fill="#1f2937" text-anchor="start" font-weight="700">Sơ đồ ERD – SmartStay (SQLite)</text>
+<polyline points="425,170 330,170" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="414,177 414,163" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="345,170 330,162" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="345,170 330,170" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="345,170 330,178" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="425,260 377,260 377,450 330,450" fill="none" stroke="#475569" stroke-width="1.6" stroke-dasharray="7 5"/>
+<polyline points="414,267 414,253" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="345,450 330,442" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="345,450 330,450" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="345,450 330,458" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="570,299 570,400" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="563,310 577,310" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="577,389 563,389" fill="none" stroke="#475569" stroke-width="1.6"/><circle cx="570" cy="380" r="5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<polyline points="715,150 810,150" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="726,143 726,157" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="799,157 799,143" fill="none" stroke="#475569" stroke-width="1.6"/><circle cx="790" cy="150" r="5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<polyline points="715,210 777,210 777,526 810,526" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="726,203 726,217" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="795,526 810,534" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="795,526 810,526" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="795,526 810,518" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="715,250 749,250 749,576 810,576" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="726,243 726,257" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="795,576 810,584" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="795,576 810,576" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="795,576 810,568" fill="none" stroke="#475569" stroke-width="1.6"/>
+<text x="781" y="519" font-size="13" fill="#6b7280" text-anchor="start">chủ</text>
+<text x="753" y="569" font-size="13" fill="#6b7280" text-anchor="start">khách</text>
+<polyline points="1100,150 1195,150" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1111,143 1111,157" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1180,150 1195,158" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1180,150 1195,150" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1180,150 1195,142" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1485,150 1580,150" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1496,143 1496,157" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1565,150 1580,158" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1565,150 1580,150" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1565,150 1580,142" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1195,340 1135,340 1135,472 1100,472" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1184,347 1184,333" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1115,472 1100,464" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1115,472 1100,472" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1115,472 1100,480" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1100,500 1580,500" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1111,493 1111,507" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1565,500 1580,508" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1565,500 1580,500" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1565,500 1580,492" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1100,570 1195,570" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1111,563 1111,577" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1180,570 1195,578" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1180,570 1195,570" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1180,570 1195,562" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1100,650 1148,650 1148,900 1195,900" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1111,643 1111,657" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1180,900 1195,908" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1180,900 1195,900" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1180,900 1195,892" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="955,714 955,800" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="948,725 962,725" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="955,785 963,800" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="955,785 955,800" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="955,785 947,800" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1340,754 1340,830" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1333,765 1347,765" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1347,819 1333,819" fill="none" stroke="#475569" stroke-width="1.6"/><circle cx="1340" cy="810" r="5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1725,649 1725,740" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1718,660 1732,660" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="1725,725 1733,740" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1725,725 1725,740" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="1725,725 1717,740" fill="none" stroke="#475569" stroke-width="1.6"/>
+<rect x="20" y="1145" width="1870" height="435" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+<text x="40" y="1178" font-size="19" fill="#1f2937" text-anchor="start" font-weight="700">Bảng của phần Hỏi đáp RAG</text>
+<text x="40" y="1203" font-size="15" fill="#6b7280" text-anchor="start">Tạo bằng SQL trong RagVectorStore, không nằm trong AppDbContext. LandlordId và TenantId là tham chiếu tới Users, không khai báo khóa ngoại.</text>
+<polyline points="330,1310 425,1310" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="341,1303 341,1317" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="410,1310 425,1318" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="410,1310 425,1310" fill="none" stroke="#475569" stroke-width="1.6"/><polyline points="410,1310 425,1302" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="715,1277 810,1277" fill="none" stroke="#475569" stroke-width="1.6" stroke-dasharray="7 5"/>
+<polyline points="726,1270 726,1284" fill="none" stroke="#475569" stroke-width="1.6"/>
+<polyline points="799,1284 799,1270" fill="none" stroke="#475569" stroke-width="1.6"/>
+<rect x="40" y="90" width="290" height="209" rx="4" fill="#fff" stroke="#2f5d8a" stroke-width="1.3"/>
+<rect x="40" y="90" width="290" height="34" rx="4" fill="#2f5d8a" stroke="none" stroke-width="1.3"/>
+<text x="52" y="113" font-size="17" fill="#fff" text-anchor="start" font-weight="700">Notifications</text>
+<text x="50" y="142" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">PK</text>
+<text x="108" y="142" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="320" y="142" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="40,149 330,149" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="50" y="167" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">FK</text>
+<text x="108" y="167" font-size="15" fill="#1f2937" text-anchor="start">UserId</text>
+<text x="320" y="167" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="40,174 330,174" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="192" font-size="15" fill="#1f2937" text-anchor="start">Title</text>
+<text x="320" y="192" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="40,199 330,199" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="217" font-size="15" fill="#1f2937" text-anchor="start">Message</text>
+<text x="320" y="217" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="40,224 330,224" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="242" font-size="15" fill="#1f2937" text-anchor="start">TargetType</text>
+<text x="320" y="242" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="40,249 330,249" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="267" font-size="15" fill="#1f2937" text-anchor="start">TargetId</text>
+<text x="320" y="267" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="40,274 330,274" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="292" font-size="15" fill="#1f2937" text-anchor="start">IsRead</text>
+<text x="320" y="292" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<rect x="40" y="385" width="290" height="184" rx="4" fill="#fff" stroke="#1b6b50" stroke-width="1.3"/>
+<rect x="40" y="385" width="290" height="34" rx="4" fill="#1b6b50" stroke="none" stroke-width="1.3"/>
+<text x="52" y="408" font-size="17" fill="#fff" text-anchor="start" font-weight="700">EmailLogs</text>
+<text x="50" y="437" font-size="12" fill="#1b6b50" text-anchor="start" font-weight="700">PK</text>
+<text x="108" y="437" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="320" y="437" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="40,444 330,444" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="462" font-size="15" fill="#1f2937" text-anchor="start">UserId</text>
+<text x="320" y="462" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="40,469 330,469" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="487" font-size="15" fill="#1f2937" text-anchor="start">Recipient</text>
+<text x="320" y="487" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="40,494 330,494" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="512" font-size="15" fill="#1f2937" text-anchor="start">Subject</text>
+<text x="320" y="512" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="40,519 330,519" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="537" font-size="15" fill="#1f2937" text-anchor="start">Status</text>
+<text x="320" y="537" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="40,544 330,544" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="562" font-size="15" fill="#1f2937" text-anchor="start">Error</text>
+<text x="320" y="562" font-size="12" fill="#6b7280" text-anchor="end">TEXT ?</text>
+<rect x="40" y="650" width="290" height="134" rx="4" fill="#fff" stroke="#2f5d8a" stroke-width="1.3"/>
+<rect x="40" y="650" width="290" height="34" rx="4" fill="#2f5d8a" stroke="none" stroke-width="1.3"/>
+<text x="52" y="673" font-size="17" fill="#fff" text-anchor="start" font-weight="700">Landmarks</text>
+<text x="50" y="702" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">PK</text>
+<text x="108" y="702" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="320" y="702" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="40,709 330,709" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="727" font-size="15" fill="#1f2937" text-anchor="start">Name</text>
+<text x="320" y="727" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="40,734 330,734" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="752" font-size="15" fill="#1f2937" text-anchor="start">Latitude</text>
+<text x="320" y="752" font-size="12" fill="#6b7280" text-anchor="end">REAL</text>
+<polyline points="40,759 330,759" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="777" font-size="15" fill="#1f2937" text-anchor="start">Longitude</text>
+<text x="320" y="777" font-size="12" fill="#6b7280" text-anchor="end">REAL</text>
+<rect x="425" y="90" width="290" height="209" rx="4" fill="#fff" stroke="#2f5d8a" stroke-width="1.3"/>
+<rect x="425" y="90" width="290" height="34" rx="4" fill="#2f5d8a" stroke="none" stroke-width="1.3"/>
+<text x="437" y="113" font-size="17" fill="#fff" text-anchor="start" font-weight="700">Users</text>
+<text x="435" y="142" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">PK</text>
+<text x="493" y="142" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="705" y="142" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="425,149 715,149" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="167" font-size="15" fill="#1f2937" text-anchor="start">FullName</text>
+<text x="705" y="167" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="425,174 715,174" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="435" y="192" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">UQ</text>
+<text x="493" y="192" font-size="15" fill="#1f2937" text-anchor="start">Phone</text>
+<text x="705" y="192" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="425,199 715,199" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="435" y="217" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">UQ</text>
+<text x="493" y="217" font-size="15" fill="#1f2937" text-anchor="start">Email</text>
+<text x="705" y="217" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="425,224 715,224" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="242" font-size="15" fill="#1f2937" text-anchor="start">PasswordHash</text>
+<text x="705" y="242" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="425,249 715,249" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="267" font-size="15" fill="#1f2937" text-anchor="start">Role</text>
+<text x="705" y="267" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="425,274 715,274" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="292" font-size="15" fill="#1f2937" text-anchor="start">LandlordId</text>
+<text x="705" y="292" font-size="12" fill="#6b7280" text-anchor="end">INTEGER ?</text>
+<rect x="425" y="400" width="290" height="159" rx="4" fill="#fff" stroke="#1b6b50" stroke-width="1.3"/>
+<rect x="425" y="400" width="290" height="34" rx="4" fill="#1b6b50" stroke="none" stroke-width="1.3"/>
+<text x="437" y="423" font-size="17" fill="#fff" text-anchor="start" font-weight="700">TenantProfiles</text>
+<text x="435" y="452" font-size="12" fill="#1b6b50" text-anchor="start" font-weight="700">PK</text>
+<text x="493" y="452" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="705" y="452" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="425,459 715,459" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="435" y="477" font-size="12" fill="#1b6b50" text-anchor="start" font-weight="700">FK UQ</text>
+<text x="493" y="477" font-size="15" fill="#1f2937" text-anchor="start">UserId</text>
+<text x="705" y="477" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="425,484 715,484" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="502" font-size="15" fill="#1f2937" text-anchor="start">CitizenId</text>
+<text x="705" y="502" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="425,509 715,509" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="527" font-size="15" fill="#1f2937" text-anchor="start">CitizenFrontPath</text>
+<text x="705" y="527" font-size="12" fill="#6b7280" text-anchor="end">TEXT ?</text>
+<polyline points="425,534 715,534" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="552" font-size="15" fill="#1f2937" text-anchor="start">CitizenBackPath</text>
+<text x="705" y="552" font-size="12" fill="#6b7280" text-anchor="end">TEXT ?</text>
+<rect x="810" y="90" width="290" height="284" rx="4" fill="#fff" stroke="#2f5d8a" stroke-width="1.3"/>
+<rect x="810" y="90" width="290" height="34" rx="4" fill="#2f5d8a" stroke="none" stroke-width="1.3"/>
+<text x="822" y="113" font-size="17" fill="#fff" text-anchor="start" font-weight="700">Hostels</text>
+<text x="820" y="142" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">PK</text>
+<text x="878" y="142" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="1090" y="142" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="810,149 1100,149" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="820" y="167" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">FK UQ</text>
+<text x="878" y="167" font-size="15" fill="#1f2937" text-anchor="start">LandlordId</text>
+<text x="1090" y="167" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="810,174 1100,174" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="192" font-size="15" fill="#1f2937" text-anchor="start">Name</text>
+<text x="1090" y="192" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="810,199 1100,199" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="217" font-size="15" fill="#1f2937" text-anchor="start">Address</text>
+<text x="1090" y="217" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="810,224 1100,224" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="242" font-size="15" fill="#1f2937" text-anchor="start">Phone</text>
+<text x="1090" y="242" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="810,249 1100,249" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="267" font-size="15" fill="#1f2937" text-anchor="start">Latitude</text>
+<text x="1090" y="267" font-size="12" fill="#6b7280" text-anchor="end">REAL</text>
+<polyline points="810,274 1100,274" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="292" font-size="15" fill="#1f2937" text-anchor="start">Longitude</text>
+<text x="1090" y="292" font-size="12" fill="#6b7280" text-anchor="end">REAL</text>
+<polyline points="810,299 1100,299" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="317" font-size="15" fill="#1f2937" text-anchor="start">ElectricityPrice</text>
+<text x="1090" y="317" font-size="12" fill="#6b7280" text-anchor="end">DECIMAL</text>
+<polyline points="810,324 1100,324" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="342" font-size="15" fill="#1f2937" text-anchor="start">WaterPrice</text>
+<text x="1090" y="342" font-size="12" fill="#6b7280" text-anchor="end">DECIMAL</text>
+<polyline points="810,349 1100,349" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="367" font-size="15" fill="#1f2937" text-anchor="start">ServiceFee</text>
+<text x="1090" y="367" font-size="12" fill="#6b7280" text-anchor="end">DECIMAL</text>
+<rect x="810" y="455" width="290" height="259" rx="4" fill="#fff" stroke="#1b6b50" stroke-width="1.3"/>
+<rect x="810" y="455" width="290" height="34" rx="4" fill="#1b6b50" stroke="none" stroke-width="1.3"/>
+<text x="822" y="478" font-size="17" fill="#fff" text-anchor="start" font-weight="700">TenancyContracts</text>
+<text x="820" y="507" font-size="12" fill="#1b6b50" text-anchor="start" font-weight="700">PK</text>
+<text x="878" y="507" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="1090" y="507" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="810,514 1100,514" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="820" y="532" font-size="12" fill="#1b6b50" text-anchor="start" font-weight="700">FK</text>
+<text x="878" y="532" font-size="15" fill="#1f2937" text-anchor="start">LandlordId</text>
+<text x="1090" y="532" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="810,539 1100,539" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="820" y="557" font-size="12" fill="#1b6b50" text-anchor="start" font-weight="700">FK</text>
+<text x="878" y="557" font-size="15" fill="#1f2937" text-anchor="start">RoomId</text>
+<text x="1090" y="557" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="810,564 1100,564" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="820" y="582" font-size="12" fill="#1b6b50" text-anchor="start" font-weight="700">FK</text>
+<text x="878" y="582" font-size="15" fill="#1f2937" text-anchor="start">TenantId</text>
+<text x="1090" y="582" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="810,589 1100,589" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="607" font-size="15" fill="#1f2937" text-anchor="start">StartDate</text>
+<text x="1090" y="607" font-size="12" fill="#6b7280" text-anchor="end">DATETIME</text>
+<polyline points="810,614 1100,614" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="632" font-size="15" fill="#1f2937" text-anchor="start">EndDate</text>
+<text x="1090" y="632" font-size="12" fill="#6b7280" text-anchor="end">DATETIME</text>
+<polyline points="810,639 1100,639" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="657" font-size="15" fill="#1f2937" text-anchor="start">Rent</text>
+<text x="1090" y="657" font-size="12" fill="#6b7280" text-anchor="end">DECIMAL</text>
+<polyline points="810,664 1100,664" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="682" font-size="15" fill="#1f2937" text-anchor="start">Deposit</text>
+<text x="1090" y="682" font-size="12" fill="#6b7280" text-anchor="end">DECIMAL</text>
+<polyline points="810,689 1100,689" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="707" font-size="15" fill="#1f2937" text-anchor="start">Status</text>
+<text x="1090" y="707" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<rect x="810" y="800" width="290" height="209" rx="4" fill="#fff" stroke="#1b6b50" stroke-width="1.3"/>
+<rect x="810" y="800" width="290" height="34" rx="4" fill="#1b6b50" stroke="none" stroke-width="1.3"/>
+<text x="822" y="823" font-size="17" fill="#fff" text-anchor="start" font-weight="700">ContractMembers</text>
+<text x="820" y="852" font-size="12" fill="#1b6b50" text-anchor="start" font-weight="700">PK</text>
+<text x="878" y="852" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="1090" y="852" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="810,859 1100,859" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="820" y="877" font-size="12" fill="#1b6b50" text-anchor="start" font-weight="700">FK</text>
+<text x="878" y="877" font-size="15" fill="#1f2937" text-anchor="start">ContractId</text>
+<text x="1090" y="877" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="810,884 1100,884" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="902" font-size="15" fill="#1f2937" text-anchor="start">FullName</text>
+<text x="1090" y="902" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="810,909 1100,909" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="927" font-size="15" fill="#1f2937" text-anchor="start">CitizenId</text>
+<text x="1090" y="927" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="810,934 1100,934" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="952" font-size="15" fill="#1f2937" text-anchor="start">Phone</text>
+<text x="1090" y="952" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="810,959 1100,959" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="977" font-size="15" fill="#1f2937" text-anchor="start">CitizenFrontPath</text>
+<text x="1090" y="977" font-size="12" fill="#6b7280" text-anchor="end">TEXT ?</text>
+<polyline points="810,984 1100,984" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="1002" font-size="15" fill="#1f2937" text-anchor="start">CitizenBackPath</text>
+<text x="1090" y="1002" font-size="12" fill="#6b7280" text-anchor="end">TEXT ?</text>
+<rect x="1195" y="90" width="290" height="284" rx="4" fill="#fff" stroke="#2f5d8a" stroke-width="1.3"/>
+<rect x="1195" y="90" width="290" height="34" rx="4" fill="#2f5d8a" stroke="none" stroke-width="1.3"/>
+<text x="1207" y="113" font-size="17" fill="#fff" text-anchor="start" font-weight="700">Rooms</text>
+<text x="1205" y="142" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">PK</text>
+<text x="1263" y="142" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="1475" y="142" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,149 1485,149" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1205" y="167" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">FK UQ¹</text>
+<text x="1263" y="167" font-size="15" fill="#1f2937" text-anchor="start">HostelId</text>
+<text x="1475" y="167" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,174 1485,174" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1205" y="192" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">UQ¹</text>
+<text x="1263" y="192" font-size="15" fill="#1f2937" text-anchor="start">Code</text>
+<text x="1475" y="192" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1195,199 1485,199" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="217" font-size="15" fill="#1f2937" text-anchor="start">Floor</text>
+<text x="1475" y="217" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,224 1485,224" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="242" font-size="15" fill="#1f2937" text-anchor="start">Area</text>
+<text x="1475" y="242" font-size="12" fill="#6b7280" text-anchor="end">DECIMAL</text>
+<polyline points="1195,249 1485,249" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="267" font-size="15" fill="#1f2937" text-anchor="start">Rent</text>
+<text x="1475" y="267" font-size="12" fill="#6b7280" text-anchor="end">DECIMAL</text>
+<polyline points="1195,274 1485,274" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="292" font-size="15" fill="#1f2937" text-anchor="start">Deposit</text>
+<text x="1475" y="292" font-size="12" fill="#6b7280" text-anchor="end">DECIMAL</text>
+<polyline points="1195,299 1485,299" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="317" font-size="15" fill="#1f2937" text-anchor="start">Capacity</text>
+<text x="1475" y="317" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,324 1485,324" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="342" font-size="15" fill="#1f2937" text-anchor="start">Amenities</text>
+<text x="1475" y="342" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1195,349 1485,349" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="367" font-size="15" fill="#1f2937" text-anchor="start">Status</text>
+<text x="1475" y="367" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<rect x="1195" y="520" width="290" height="234" rx="4" fill="#fff" stroke="#2f5d8a" stroke-width="1.3"/>
+<rect x="1195" y="520" width="290" height="34" rx="4" fill="#2f5d8a" stroke="none" stroke-width="1.3"/>
+<text x="1207" y="543" font-size="17" fill="#fff" text-anchor="start" font-weight="700">MeterReadings</text>
+<text x="1205" y="572" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">PK</text>
+<text x="1263" y="572" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="1475" y="572" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,579 1485,579" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1205" y="597" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">FK UQ²</text>
+<text x="1263" y="597" font-size="15" fill="#1f2937" text-anchor="start">ContractId</text>
+<text x="1475" y="597" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,604 1485,604" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1205" y="622" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">UQ²</text>
+<text x="1263" y="622" font-size="15" fill="#1f2937" text-anchor="start">Year</text>
+<text x="1475" y="622" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,629 1485,629" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1205" y="647" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">UQ²</text>
+<text x="1263" y="647" font-size="15" fill="#1f2937" text-anchor="start">Month</text>
+<text x="1475" y="647" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,654 1485,654" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="672" font-size="15" fill="#1f2937" text-anchor="start">OldElectricity</text>
+<text x="1475" y="672" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,679 1485,679" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="697" font-size="15" fill="#1f2937" text-anchor="start">NewElectricity</text>
+<text x="1475" y="697" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,704 1485,704" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="722" font-size="15" fill="#1f2937" text-anchor="start">OldWater</text>
+<text x="1475" y="722" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,729 1485,729" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="747" font-size="15" fill="#1f2937" text-anchor="start">NewWater</text>
+<text x="1475" y="747" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<rect x="1195" y="830" width="290" height="259" rx="4" fill="#fff" stroke="#2f5d8a" stroke-width="1.3"/>
+<rect x="1195" y="830" width="290" height="34" rx="4" fill="#2f5d8a" stroke="none" stroke-width="1.3"/>
+<text x="1207" y="853" font-size="17" fill="#fff" text-anchor="start" font-weight="700">Invoices</text>
+<text x="1205" y="882" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">PK</text>
+<text x="1263" y="882" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="1475" y="882" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,889 1485,889" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1205" y="907" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">FK UQ³</text>
+<text x="1263" y="907" font-size="15" fill="#1f2937" text-anchor="start">ContractId</text>
+<text x="1475" y="907" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,914 1485,914" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1205" y="932" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">FK</text>
+<text x="1263" y="932" font-size="15" fill="#1f2937" text-anchor="start">MeterReadingId</text>
+<text x="1475" y="932" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,939 1485,939" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1205" y="957" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">UQ</text>
+<text x="1263" y="957" font-size="15" fill="#1f2937" text-anchor="start">Code</text>
+<text x="1475" y="957" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1195,964 1485,964" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1205" y="982" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">UQ³</text>
+<text x="1263" y="982" font-size="15" fill="#1f2937" text-anchor="start">Year</text>
+<text x="1475" y="982" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,989 1485,989" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1205" y="1007" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">UQ³</text>
+<text x="1263" y="1007" font-size="15" fill="#1f2937" text-anchor="start">Month</text>
+<text x="1475" y="1007" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,1014 1485,1014" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="1032" font-size="15" fill="#1f2937" text-anchor="start">Total</text>
+<text x="1475" y="1032" font-size="12" fill="#6b7280" text-anchor="end">DECIMAL</text>
+<polyline points="1195,1039 1485,1039" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="1057" font-size="15" fill="#1f2937" text-anchor="start">Status</text>
+<text x="1475" y="1057" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1195,1064 1485,1064" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="1082" font-size="15" fill="#1f2937" text-anchor="start">PaidAt</text>
+<text x="1475" y="1082" font-size="12" fill="#6b7280" text-anchor="end">DATETIME ?</text>
+<rect x="1580" y="90" width="290" height="134" rx="4" fill="#fff" stroke="#2f5d8a" stroke-width="1.3"/>
+<rect x="1580" y="90" width="290" height="34" rx="4" fill="#2f5d8a" stroke="none" stroke-width="1.3"/>
+<text x="1592" y="113" font-size="17" fill="#fff" text-anchor="start" font-weight="700">RoomImages</text>
+<text x="1590" y="142" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">PK</text>
+<text x="1648" y="142" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="1860" y="142" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1580,149 1870,149" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1590" y="167" font-size="12" fill="#2f5d8a" text-anchor="start" font-weight="700">FK</text>
+<text x="1648" y="167" font-size="15" fill="#1f2937" text-anchor="start">RoomId</text>
+<text x="1860" y="167" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1580,174 1870,174" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1648" y="192" font-size="15" fill="#1f2937" text-anchor="start">Path</text>
+<text x="1860" y="192" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1580,199 1870,199" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1648" y="217" font-size="15" fill="#1f2937" text-anchor="start">SortOrder</text>
+<text x="1860" y="217" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<rect x="1580" y="440" width="290" height="209" rx="4" fill="#fff" stroke="#1b6b50" stroke-width="1.3"/>
+<rect x="1580" y="440" width="290" height="34" rx="4" fill="#1b6b50" stroke="none" stroke-width="1.3"/>
+<text x="1592" y="463" font-size="17" fill="#fff" text-anchor="start" font-weight="700">MaintenanceTickets</text>
+<text x="1590" y="492" font-size="12" fill="#1b6b50" text-anchor="start" font-weight="700">PK</text>
+<text x="1648" y="492" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="1860" y="492" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1580,499 1870,499" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1590" y="517" font-size="12" fill="#1b6b50" text-anchor="start" font-weight="700">FK</text>
+<text x="1648" y="517" font-size="15" fill="#1f2937" text-anchor="start">ContractId</text>
+<text x="1860" y="517" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1580,524 1870,524" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1648" y="542" font-size="15" fill="#1f2937" text-anchor="start">TenantId</text>
+<text x="1860" y="542" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1580,549 1870,549" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1648" y="567" font-size="15" fill="#1f2937" text-anchor="start">Category</text>
+<text x="1860" y="567" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1580,574 1870,574" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1648" y="592" font-size="15" fill="#1f2937" text-anchor="start">Description</text>
+<text x="1860" y="592" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1580,599 1870,599" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1648" y="617" font-size="15" fill="#1f2937" text-anchor="start">Status</text>
+<text x="1860" y="617" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1580,624 1870,624" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1648" y="642" font-size="15" fill="#1f2937" text-anchor="start">ResolutionNote</text>
+<text x="1860" y="642" font-size="12" fill="#6b7280" text-anchor="end">TEXT ?</text>
+<rect x="1580" y="740" width="290" height="109" rx="4" fill="#fff" stroke="#1b6b50" stroke-width="1.3"/>
+<rect x="1580" y="740" width="290" height="34" rx="4" fill="#1b6b50" stroke="none" stroke-width="1.3"/>
+<text x="1592" y="763" font-size="17" fill="#fff" text-anchor="start" font-weight="700">MaintenanceImages</text>
+<text x="1590" y="792" font-size="12" fill="#1b6b50" text-anchor="start" font-weight="700">PK</text>
+<text x="1648" y="792" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="1860" y="792" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1580,799 1870,799" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1590" y="817" font-size="12" fill="#1b6b50" text-anchor="start" font-weight="700">FK</text>
+<text x="1648" y="817" font-size="15" fill="#1f2937" text-anchor="start">TicketId</text>
+<text x="1860" y="817" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1580,824 1870,824" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1648" y="842" font-size="15" fill="#1f2937" text-anchor="start">Path</text>
+<text x="1860" y="842" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<rect x="40" y="1230" width="290" height="309" rx="4" fill="#fff" stroke="#6d4bb3" stroke-width="1.3"/>
+<rect x="40" y="1230" width="290" height="34" rx="4" fill="#6d4bb3" stroke="none" stroke-width="1.3"/>
+<text x="52" y="1253" font-size="17" fill="#fff" text-anchor="start" font-weight="700">KnowledgeDocuments</text>
+<text x="50" y="1282" font-size="12" fill="#6d4bb3" text-anchor="start" font-weight="700">PK</text>
+<text x="108" y="1282" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="320" y="1282" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="40,1289 330,1289" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="1307" font-size="15" fill="#1f2937" text-anchor="start">LandlordId</text>
+<text x="320" y="1307" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="40,1314 330,1314" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="1332" font-size="15" fill="#1f2937" text-anchor="start">Title</text>
+<text x="320" y="1332" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="40,1339 330,1339" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="1357" font-size="15" fill="#1f2937" text-anchor="start">Category</text>
+<text x="320" y="1357" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="40,1364 330,1364" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="1382" font-size="15" fill="#1f2937" text-anchor="start">SourceFileName</text>
+<text x="320" y="1382" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="40,1389 330,1389" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="1407" font-size="15" fill="#1f2937" text-anchor="start">ChunkStrategy</text>
+<text x="320" y="1407" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="40,1414 330,1414" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="1432" font-size="15" fill="#1f2937" text-anchor="start">Version</text>
+<text x="320" y="1432" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="40,1439 330,1439" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="1457" font-size="15" fill="#1f2937" text-anchor="start">Status</text>
+<text x="320" y="1457" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="40,1464 330,1464" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="1482" font-size="15" fill="#1f2937" text-anchor="start">RawContent</text>
+<text x="320" y="1482" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="40,1489 330,1489" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="1507" font-size="15" fill="#1f2937" text-anchor="start">ChunkCount</text>
+<text x="320" y="1507" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="40,1514 330,1514" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="108" y="1532" font-size="15" fill="#1f2937" text-anchor="start">CreatedAt</text>
+<text x="320" y="1532" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<rect x="425" y="1230" width="290" height="334" rx="4" fill="#fff" stroke="#6d4bb3" stroke-width="1.3"/>
+<rect x="425" y="1230" width="290" height="34" rx="4" fill="#6d4bb3" stroke="none" stroke-width="1.3"/>
+<text x="437" y="1253" font-size="17" fill="#fff" text-anchor="start" font-weight="700">KnowledgeChunks</text>
+<text x="435" y="1282" font-size="12" fill="#6d4bb3" text-anchor="start" font-weight="700">PK</text>
+<text x="493" y="1282" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="705" y="1282" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="425,1289 715,1289" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="435" y="1307" font-size="12" fill="#6d4bb3" text-anchor="start" font-weight="700">FK</text>
+<text x="493" y="1307" font-size="15" fill="#1f2937" text-anchor="start">DocumentId</text>
+<text x="705" y="1307" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="425,1314 715,1314" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="1332" font-size="15" fill="#1f2937" text-anchor="start">LandlordId</text>
+<text x="705" y="1332" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="425,1339 715,1339" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="1357" font-size="15" fill="#1f2937" text-anchor="start">ChunkIndex</text>
+<text x="705" y="1357" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="425,1364 715,1364" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="1382" font-size="15" fill="#1f2937" text-anchor="start">HeadingPath</text>
+<text x="705" y="1382" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="425,1389 715,1389" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="1407" font-size="15" fill="#1f2937" text-anchor="start">Content</text>
+<text x="705" y="1407" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="425,1414 715,1414" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="1432" font-size="15" fill="#1f2937" text-anchor="start">ParentContent</text>
+<text x="705" y="1432" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="425,1439 715,1439" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="1457" font-size="15" fill="#1f2937" text-anchor="start">TokenEstimate</text>
+<text x="705" y="1457" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="425,1464 715,1464" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="1482" font-size="15" fill="#1f2937" text-anchor="start">EmbeddingModel</text>
+<text x="705" y="1482" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="425,1489 715,1489" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="1507" font-size="15" fill="#1f2937" text-anchor="start">EmbeddingDimension</text>
+<text x="705" y="1507" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="425,1514 715,1514" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="1532" font-size="15" fill="#1f2937" text-anchor="start">EmbeddingBlob</text>
+<text x="705" y="1532" font-size="12" fill="#6b7280" text-anchor="end">BLOB ?</text>
+<polyline points="425,1539 715,1539" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="493" y="1557" font-size="15" fill="#1f2937" text-anchor="start">IsActive</text>
+<text x="705" y="1557" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<rect x="810" y="1230" width="290" height="109" rx="4" fill="#fff" stroke="#6d4bb3" stroke-width="1.3"/>
+<rect x="810" y="1230" width="290" height="34" rx="4" fill="#6d4bb3" stroke="none" stroke-width="1.3"/>
+<text x="822" y="1253" font-size="17" fill="#fff" text-anchor="start" font-weight="700">KnowledgeChunksFts</text>
+<text x="878" y="1282" font-size="15" fill="#1f2937" text-anchor="start">rowid</text>
+<text x="1090" y="1282" font-size="12" fill="#6b7280" text-anchor="end">= Chunks.Id</text>
+<polyline points="810,1289 1100,1289" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="1307" font-size="15" fill="#1f2937" text-anchor="start">HeadingPath</text>
+<text x="1090" y="1307" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="810,1314 1100,1314" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="878" y="1332" font-size="15" fill="#1f2937" text-anchor="start">Content</text>
+<text x="1090" y="1332" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<rect x="1195" y="1230" width="290" height="284" rx="4" fill="#fff" stroke="#6d4bb3" stroke-width="1.3"/>
+<rect x="1195" y="1230" width="290" height="34" rx="4" fill="#6d4bb3" stroke="none" stroke-width="1.3"/>
+<text x="1207" y="1253" font-size="17" fill="#fff" text-anchor="start" font-weight="700">RagChatHistory</text>
+<text x="1205" y="1282" font-size="12" fill="#6d4bb3" text-anchor="start" font-weight="700">PK</text>
+<text x="1263" y="1282" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="1475" y="1282" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,1289 1485,1289" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="1307" font-size="15" fill="#1f2937" text-anchor="start">LandlordId</text>
+<text x="1475" y="1307" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,1314 1485,1314" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="1332" font-size="15" fill="#1f2937" text-anchor="start">TenantId</text>
+<text x="1475" y="1332" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,1339 1485,1339" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="1357" font-size="15" fill="#1f2937" text-anchor="start">Question</text>
+<text x="1475" y="1357" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1195,1364 1485,1364" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="1382" font-size="15" fill="#1f2937" text-anchor="start">Answer</text>
+<text x="1475" y="1382" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1195,1389 1485,1389" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="1407" font-size="15" fill="#1f2937" text-anchor="start">Provider</text>
+<text x="1475" y="1407" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1195,1414 1485,1414" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="1432" font-size="15" fill="#1f2937" text-anchor="start">LatencyMs</text>
+<text x="1475" y="1432" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,1439 1485,1439" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="1457" font-size="15" fill="#1f2937" text-anchor="start">CacheHit</text>
+<text x="1475" y="1457" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1195,1464 1485,1464" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="1482" font-size="15" fill="#1f2937" text-anchor="start">CitationsJson</text>
+<text x="1475" y="1482" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1195,1489 1485,1489" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1263" y="1507" font-size="15" fill="#1f2937" text-anchor="start">CreatedAt</text>
+<text x="1475" y="1507" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<rect x="1580" y="1230" width="290" height="184" rx="4" fill="#fff" stroke="#6d4bb3" stroke-width="1.3"/>
+<rect x="1580" y="1230" width="290" height="34" rx="4" fill="#6d4bb3" stroke="none" stroke-width="1.3"/>
+<text x="1592" y="1253" font-size="17" fill="#fff" text-anchor="start" font-weight="700">RagUnansweredQuestions</text>
+<text x="1590" y="1282" font-size="12" fill="#6d4bb3" text-anchor="start" font-weight="700">PK</text>
+<text x="1648" y="1282" font-size="15" fill="#1f2937" text-anchor="start" font-weight="700">Id</text>
+<text x="1860" y="1282" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1580,1289 1870,1289" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1648" y="1307" font-size="15" fill="#1f2937" text-anchor="start">LandlordId</text>
+<text x="1860" y="1307" font-size="12" fill="#6b7280" text-anchor="end">INTEGER</text>
+<polyline points="1580,1314 1870,1314" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1648" y="1332" font-size="15" fill="#1f2937" text-anchor="start">TenantId</text>
+<text x="1860" y="1332" font-size="12" fill="#6b7280" text-anchor="end">INTEGER ?</text>
+<polyline points="1580,1339 1870,1339" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1648" y="1357" font-size="15" fill="#1f2937" text-anchor="start">Question</text>
+<text x="1860" y="1357" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1580,1364 1870,1364" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1648" y="1382" font-size="15" fill="#1f2937" text-anchor="start">Reason</text>
+<text x="1860" y="1382" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<polyline points="1580,1389 1870,1389" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1648" y="1407" font-size="15" fill="#1f2937" text-anchor="start">CreatedAt</text>
+<text x="1860" y="1407" font-size="12" fill="#6b7280" text-anchor="end">TEXT</text>
+<rect x="20" y="840" width="705" height="275" rx="10" fill="#fffdf5" stroke="#e5d9a8" stroke-width="1.3"/>
+<text x="40" y="868" font-size="18" fill="#1f2937" text-anchor="start" font-weight="700">Chú thích</text>
+<rect x="40" y="883" width="16" height="16" rx="0" fill="#1b6b50" stroke="none" stroke-width="1.3"/>
+<text x="63" y="897" font-size="15" fill="#1f2937" text-anchor="start">Hợp đồng và báo hỏng</text>
+<rect x="255" y="883" width="16" height="16" rx="0" fill="#2f5d8a" stroke="none" stroke-width="1.3"/>
+<text x="278" y="897" font-size="15" fill="#1f2937" text-anchor="start">Tài khoản, phòng, hóa đơn</text>
+<rect x="490" y="883" width="16" height="16" rx="0" fill="#6d4bb3" stroke="none" stroke-width="1.3"/>
+<text x="513" y="897" font-size="15" fill="#1f2937" text-anchor="start">RAG</text>
+<text x="40" y="929" font-size="15" fill="#1f2937" text-anchor="start">PK: khóa chính.  FK: khóa ngoại.  UQ: không được trùng.  ?: được để trống.</text>
+<text x="40" y="955" font-size="15" fill="#1f2937" text-anchor="start">UQ¹: HostelId + Code.  UQ², UQ³: ContractId + Year + Month (mỗi hợp đồng 1 bản ghi mỗi tháng).</text>
+<text x="40" y="981" font-size="15" fill="#1f2937" text-anchor="start">Gạch đứng: một.  Vòng tròn + gạch: không hoặc một.  Chân chim: nhiều.</text>
+<text x="40" y="1007" font-size="15" fill="#1f2937" text-anchor="start">Nét đứt: liên kết trong code, không khai báo khóa ngoại.</text>
+<text x="40" y="1033" font-size="15" fill="#1f2937" text-anchor="start">Không vẽ đường: Users.LandlordId và MaintenanceTickets.TenantId (đều trỏ tới Users.Id).</text>
+<text x="40" y="1059" font-size="15" fill="#1f2937" text-anchor="start">Mọi bảng phía trên còn có CreatedAt, UpdatedAt ? và IsDeleted (kế thừa BaseEntity).</text>
+<text x="40" y="1085" font-size="15" fill="#1f2937" text-anchor="start">Landmarks là bảng tra cứu mốc bản đồ, không liên kết bảng nào.</text></svg>

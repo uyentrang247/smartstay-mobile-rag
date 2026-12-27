@@ -8,6 +8,8 @@ public abstract class PrivateImageStorage(string root, string label)
 {
     public const long MaxFileSize = 5 * 1024 * 1024;
 
+    public string Root => _root;
+
     private readonly string _root = Path.GetFullPath(root);
 
     /// <summary>Kiểm tra và lưu ảnh, trả về tên file ngẫu nhiên để ghi vào DB.</summary>

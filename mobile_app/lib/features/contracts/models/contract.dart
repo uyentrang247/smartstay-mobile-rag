@@ -46,6 +46,12 @@ class ContractSummary {
 
   bool get isActive => status == 'ACTIVE';
 
+  /// Đã qua ngày kết thúc nhưng chủ trọ chưa gia hạn hoặc kết thúc.
+  bool get isOverdue {
+    final now = DateTime.now();
+    return isActive && endDate.isBefore(DateTime(now.year, now.month, now.day));
+  }
+
   factory ContractSummary.fromJson(Map<String, dynamic> json) => ContractSummary(
     id: json['id'] as int,
     roomCode: json['roomCode'] as String,

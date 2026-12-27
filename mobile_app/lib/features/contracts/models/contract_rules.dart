@@ -1,7 +1,10 @@
 /// Kiểm tra dữ liệu nhập ngay trên app; Backend vẫn kiểm tra lại toàn bộ.
 /// Mỗi hàm trả về null nếu hợp lệ, ngược lại trả về câu báo lỗi.
-String? validateName(String? value) =>
-    (value ?? '').trim().length < 2 ? 'Vui lòng nhập họ tên.' : null;
+String? validateName(String? value) {
+  final name = (value ?? '').trim();
+  if (name.length < 2 || name.length > 100) return 'Họ tên phải từ 2 đến 100 ký tự.';
+  return RegExp(r"^[\p{L}\p{M} .'-]+$", unicode: true).hasMatch(name) ? null : 'Họ tên chỉ gồm chữ cái và khoảng trắng.';
+}
 
 String? validatePhone(String? value) =>
     RegExp(r'^0[0-9]{9}$').hasMatch((value ?? '').trim()) ? null : 'SĐT phải gồm đúng 10 số, bắt đầu bằng 0.';
