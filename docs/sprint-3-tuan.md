@@ -89,3 +89,17 @@ Gọi NVIDIA API thật với `nvidia/nemotron-3.5-lightning-30b-a3b` bằng cù
 NVIDIA trả HTTP 200 ở cả ba lượt và trả lời “Cổng chính đóng lúc 23h00.” Số token NVIDIA lấy từ trường `usage` và số token Ollama lấy từ các bộ đếm của Ollama. Hai model có bộ tách token riêng, nên chênh lệch số token không phản ánh trực tiếp chi phí.
 
 Ollama mất khoảng 55 giây để nạp model ở lượt đầu. Lượt 187 ms lặp cùng prompt khi model đã nạp. NVIDIA có độ trễ thấp hơn ở hai lượt đầu và cao hơn lượt Ollama đã làm nóng. Ba lượt trên một câu hỏi chưa đủ để kết luận về chất lượng tiếng Việt tổng thể hoặc độ trễ đầu cuối của chatbot.
+
+## Kiểm chứng chatbot chạy từ Rider
+
+Chạy `RentalManagement.MobileApi` trong Rider với profile `http` tại `http://localhost:5000`. Dùng tài khoản khách thuê demo gửi câu “Mấy giờ đóng cổng?” qua `POST /api/rag/ask`.
+
+| Trường | Kết quả |
+| --- | --- |
+| `provider` | `NVIDIA:nvidia/nemotron-3.5-lightning-30b-a3b` |
+| `cacheHit` | `false` |
+| `isGrounded` | `true` |
+| `latencyMs` | 12.752 ms |
+| Câu trả lời | Giờ đóng cổng chính của Khu trọ An là 23h00 hàng ngày. |
+
+Kết quả xác nhận backend do Rider khởi chạy gọi thành công Nemotron. Độ trễ là thời gian xử lý toàn luồng RAG do backend báo cáo. Lượt này không thu số token riêng.
