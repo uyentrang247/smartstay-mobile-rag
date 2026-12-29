@@ -76,3 +76,16 @@ Các lượt dùng cùng prompt. Ollama có thể tái sử dụng phần đã x
 Kiểm tra tích hợp `CompositeLlmClient` ở chế độ Auto, bỏ qua NVIDIA và giả lập Gemini trả HTTP 429. Ứng dụng chuyển sang Ollama thật, trả đúng 23:00 và khai báo provider Ollama. Bài kiểm tra đạt 1/1. Hai test hồi quy cho chuỗi provider cũng đạt.
 
 Gemini chưa có API key trong cấu hình local, nên chưa có số đo Gemini thật, số token Gemini hoặc chi phí API để so sánh.
+
+## Đối chiếu NVIDIA Nemotron 3.5 Lightning và Ollama
+
+Gọi NVIDIA API thật với `nvidia/nemotron-3.5-lightning-30b-a3b` bằng cùng chỉ dẫn, nội quy mẫu và câu hỏi đã dùng cho Ollama: “Nội quy mẫu: Cổng chính đóng lúc 23h00. Câu hỏi: Mấy giờ đóng cổng?”. Cả hai phép đo gọi trực tiếp model, tắt thinking, đặt temperature 0 và giới hạn đầu ra 96 token. Thời gian là thời gian HTTP đo từ máy chạy thử.
+
+| Model | Đúng giờ đóng cổng | HTTP lượt 1 / 2 / 3 | Token vào / ra mỗi lượt |
+| --- | ---: | ---: | ---: |
+| NVIDIA Nemotron 3.5 Lightning | 3/3 | 1.475 / 1.016 / 863 ms | 55 / 13 |
+| Ollama qwen3:1.7b | 3/3 | 81.268 / 12.498 / 187 ms | 63 / 15 |
+
+NVIDIA trả HTTP 200 ở cả ba lượt và trả lời “Cổng chính đóng lúc 23h00.” Số token NVIDIA lấy từ trường `usage` và số token Ollama lấy từ các bộ đếm của Ollama. Hai model có bộ tách token riêng, nên chênh lệch số token không phản ánh trực tiếp chi phí.
+
+Ollama mất khoảng 55 giây để nạp model ở lượt đầu. Lượt 187 ms lặp cùng prompt khi model đã nạp. NVIDIA có độ trễ thấp hơn ở hai lượt đầu và cao hơn lượt Ollama đã làm nóng. Ba lượt trên một câu hỏi chưa đủ để kết luận về chất lượng tiếng Việt tổng thể hoặc độ trễ đầu cuối của chatbot.
