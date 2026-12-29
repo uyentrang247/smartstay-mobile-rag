@@ -103,3 +103,12 @@ Chạy `RentalManagement.MobileApi` trong Rider với profile `http` tại `http
 | Câu trả lời | Giờ đóng cổng chính của Khu trọ An là 23h00 hàng ngày. |
 
 Kết quả xác nhận backend do Rider khởi chạy gọi thành công Nemotron. Độ trễ là thời gian xử lý toàn luồng RAG do backend báo cáo. Lượt này không thu số token riêng.
+
+## Kiểm chứng APK trên điện thoại vivo V2352A
+
+APK debug được cài thủ công từ thư mục Tải xuống. Điện thoại kết nối ADB qua Wi-Fi và dùng `adb reverse tcp:5133 tcp:5133` để gọi backend Development với SQLite tạm.
+
+- Đăng nhập bằng tài khoản khách thuê demo và vào đúng trang khách thuê có hợp đồng hiệu lực.
+- Chủ trọ tạo hóa đơn mẫu qua API. Khách thuê mở chuông, bấm thông báo và vào đúng hóa đơn `INV-202612-001` của phòng 101. API xác nhận số chưa đọc về 0.
+- Chatbot trên điện thoại trả giờ đóng cổng **23h00** và giờ mở cổng **05h00**, có trích dẫn. Giao diện ghi `NVIDIA:nvidia/nemotron-3.5-lightning-30b-a3b`, `Cache MISS` và 14.351 ms.
+- Chủ trọ kết thúc hợp đồng mẫu qua API trong khi khách vẫn mở hóa đơn trên điện thoại. Cùng token nhận HTTP 403 ở thông báo, hợp đồng, hóa đơn, báo hỏng và lịch sử RAG. API hồ sơ báo `activeContract: false`. Sau khoảng chờ 32 giây, app đã tự về màn tìm phòng, ẩn chuông và các mục riêng tư. Phiên khách thuê vẫn giữ, với Hồ sơ và Đăng xuất còn hiển thị.
