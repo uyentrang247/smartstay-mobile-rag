@@ -61,4 +61,18 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk
 
 Kịch bản kiểm tra trên máy thật: mở bản đồ, đăng nhập chủ trọ và khách thuê, mở thông báo đến đúng chi tiết, hỏi nội quy hai lần để thấy trạng thái cache, rồi thử kết thúc hợp đồng trên dữ liệu riêng.
 
-Phép đo còn lại: chạy LLM thật để so sánh Gemini/Ollama, ghi số token và kiểm tra kịch bản LLM lỗi hoặc hết hạn mức. Kết quả cache cục bộ ở trên chỉ đại diện cho câu hỏi đã được lưu.
+## Đo Ollama và kiểm tra chuyển dự phòng
+
+Gọi trực tiếp Ollama local với `qwen3:1.7b`, nội quy mẫu “Cổng chính đóng lúc 23h00”, tắt thinking và giới hạn đầu ra 96 token. Cả ba lượt đều trả đúng 23h00. Số token lấy từ `prompt_eval_count` và `eval_count` của Ollama.
+
+| Lượt | Tổng thời gian HTTP | Nạp model | Token vào | Token ra |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 81.268 ms | 55.053 ms | 63 | 15 |
+| 2 | 12.498 ms | 11.972 ms | 63 | 15 |
+| 3 | 187 ms | 8 ms | 63 | 15 |
+
+Các lượt dùng cùng prompt. Ollama có thể tái sử dụng phần đã xử lý, nên lượt 3 không đại diện cho câu hỏi mới. Đây là thời gian gọi model, tách khỏi benchmark Redis ở trên.
+
+Kiểm tra tích hợp `CompositeLlmClient` ở chế độ Auto, bỏ qua NVIDIA và giả lập Gemini trả HTTP 429. Ứng dụng chuyển sang Ollama thật, trả đúng 23:00 và khai báo provider Ollama. Bài kiểm tra đạt 1/1. Hai test hồi quy cho chuỗi provider cũng đạt.
+
+Gemini chưa có API key trong cấu hình local, nên chưa có số đo Gemini thật, số token Gemini hoặc chi phí API để so sánh.
