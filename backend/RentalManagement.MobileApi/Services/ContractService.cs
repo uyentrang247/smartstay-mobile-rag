@@ -60,19 +60,20 @@ public partial class ContractService(
         var profile = await db.TenantProfiles.AsNoTracking().FirstOrDefaultAsync(x => x.UserId == tenant.Id, ct);
         var members = await ActiveMembers(contract.Id).AsNoTracking().OrderBy(x => x.Id).ToListAsync(ct);
 
-        var firstReading = await db.MeterReadings.AsNoTracking().Where(x => x.ContractId == contract.Id && !x.IsDeleted)
-            .OrderBy(x => x.Year).ThenBy(x => x.Month).FirstOrDefaultAsync(ct);
+        // Chỉ số ban đầu luôn nằm ở "tháng 0" (xem CreateAsync), không lấy nhầm chỉ số của tháng thường.
+        var initialReading = await db.MeterReadings.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.ContractId == contract.Id && x.Month == 0 && !x.IsDeleted, ct);
 
-        // Khách đã sang thuê chỗ khác thì chủ trọ cũ không còn được xem CCCD của khách.
+        // Khách đã sang thuê chỗ khác thì chủ trọ cũ không còn được xem CCCD và email mới của khách.
         var canSeeProfile = user.IsTenant || tenant.LandlordId == user.LandlordId;
         return new ContractDetailDto(
             contract.Id, room.Id, room.Code, room.Floor, room.Capacity, hostel.Name,
-            tenant.FullName, tenant.Phone, tenant.Email,
+            tenant.FullName, tenant.Phone, canSeeProfile ? tenant.Email : MaskEmail(tenant.Email),
             canSeeProfile ? profile?.CitizenId ?? "" : MaskCitizenId(profile?.CitizenId ?? ""),
             canSeeProfile && profile?.CitizenFrontPath != null,
             canSeeProfile && profile?.CitizenBackPath != null,
             contract.StartDate, contract.EndDate, contract.Rent, contract.Deposit,
-            firstReading?.OldElectricity ?? 0, firstReading?.OldWater ?? 0, contract.Status,
+            initialReading?.OldElectricity ?? 0, initialReading?.OldWater ?? 0, contract.Status,
             members.Select(x => ToDto(x, user)).ToList());
     }
 
@@ -126,10 +127,13 @@ public partial class ContractService(
                 throw new InvalidOperationException("Phòng này không còn trống.");
 
             var existing = await db.Users.FirstOrDefaultAsync(x => x.Phone == phone, ct);
+            if (existing is not null)
+                await EnsureReusableAsync(existing, citizenId, ct);
+            if (await db.Users.AnyAsync(x => x.Phone != phone && x.Email.ToLower() == email, ct))
+                throw new InvalidOperationException("Email này đã được dùng cho một tài khoản khác.");
+
             if (existing is null)
             {
-                if (await db.Users.AnyAsync(x => x.Email.ToLower() == email, ct))
-                    throw new InvalidOperationException("Email này đã được dùng cho một tài khoản khác.");
                 temporaryPassword = GeneratePassword();
                 tenant = new User
                 {
@@ -140,8 +144,10 @@ public partial class ContractService(
             }
             else
             {
-                await EnsureReusableAsync(existing, citizenId, ct);
+                // Giữ tài khoản và mật khẩu cũ, nhưng lấy họ tên và email mới nhất chủ trọ vừa nhập.
                 tenant = existing;
+                tenant.FullName = fullName;
+                tenant.Email = email;
                 tenant.UpdatedAt = DateTime.UtcNow;
                 // Có thể có thông báo tạo sau khi HĐ cũ kết thúc (VD: chủ trọ cũ xác nhận đã thu tiền).
                 await HideNotificationsAsync(tenant.Id, ct);
@@ -415,6 +421,9 @@ public partial class ContractService(
 
     private static string MaskCitizenId(string value) =>
         value.Length > 3 ? new string('*', value.Length - 3) + value[^3..] : value;
+
+    private static string MaskEmail(string value) =>
+        value.Contains('@') ? "***" + value[value.LastIndexOf('@')..] : value;
 
     private static string GeneratePassword() =>
         // Bỏ các ký tự dễ nhìn nhầm như 0/O, 1/l/I.

@@ -235,6 +235,70 @@ public sealed class ContractApiTests : IDisposable
     }
 
     [Fact]
+    public async Task ReturningTenant_GetsNewNameAndEmail_ButKeepsPassword()
+    {
+        var first = await LandlordAsync(1);
+        var second = await LandlordAsync(2);
+        var oldId = (await CreateAsync(first)).Data.GetProperty("contractId").GetInt64();
+        await PostAsync(first.Token, $"/api/contracts/{oldId}/end", new { confirmUnpaid = false });
+        string oldPasswordHash;
+        await using (var before = Db())
+            oldPasswordHash = (await before.Users.SingleAsync(x => x.Phone == "0987654321")).PasswordHash;
+
+        var (status, data) = await CreateAsync(second, email: "moi@test.vn", fullName: "Nguyễn Văn Mới");
+
+        Assert.Equal(HttpStatusCode.Created, status);
+        await using var db = Db();
+        var tenant = await db.Users.SingleAsync(x => x.Phone == "0987654321");
+        Assert.Equal(("Nguyễn Văn Mới", "moi@test.vn", oldPasswordHash), (tenant.FullName, tenant.Email, tenant.PasswordHash));
+        Assert.Equal("moi@test.vn", _email.LastRecipient);
+        Assert.Contains("Nguyễn Văn Mới", _email.LastBody);
+
+        // Chủ trọ mới thấy email mới; chủ trọ cũ chỉ thấy email đã che.
+        var newId = data.GetProperty("contractId").GetInt64();
+        Assert.Equal("moi@test.vn", (await GetDataAsync(second.Token, $"/api/contracts/{newId}")).GetProperty("tenantEmail").GetString());
+        Assert.Equal("***@test.vn", (await GetDataAsync(first.Token, $"/api/contracts/{oldId}")).GetProperty("tenantEmail").GetString());
+    }
+
+    [Fact]
+    public async Task ReturningTenant_CannotTakeEmailOfAnotherAccount()
+    {
+        var first = await LandlordAsync(1);
+        var second = await LandlordAsync(2);
+        var oldId = (await CreateAsync(first)).Data.GetProperty("contractId").GetInt64();
+        await PostAsync(first.Token, $"/api/contracts/{oldId}/end", new { confirmUnpaid = false });
+        await using (var before = Db())
+        {
+            (await before.Users.SingleAsync(x => x.Phone == "0910000002")).Email = "DaDung@Test.vn";
+            await before.SaveChangesAsync();
+        }
+
+        Assert.Equal(HttpStatusCode.Conflict, (await CreateAsync(second, email: "dadung@test.vn", fullName: "Tên Khác")).Status);
+
+        // Bị từ chối thì không thông tin nào được lưu và phòng vẫn trống.
+        await using var db = Db();
+        var tenant = await db.Users.SingleAsync(x => x.Phone == "0987654321");
+        Assert.Equal(("Nguyễn Văn Khách", "khach@test.vn"), (tenant.FullName, tenant.Email));
+        Assert.Equal(RoomStatuses.Available, (await db.Rooms.SingleAsync(x => x.Id == second.FreeRoomId)).Status);
+        Assert.Equal(2, Directory.GetFiles(CccdFolder).Length);
+    }
+
+    [Fact]
+    public async Task InitialReading_IsNotReplacedByReadingOfEarlierMonth()
+    {
+        var landlord = await LandlordAsync(1);
+        var id = (await CreateAsync(landlord)).Data.GetProperty("contractId").GetInt64(); // bắt đầu 01/2027
+
+        var reading = await PostAsync(landlord.Token, "/api/meter-readings",
+            new { contractId = id, year = 2026, month = 12, newElectricity = 90, newWater = 9 });
+        Assert.Equal(HttpStatusCode.OK, reading.Status);
+
+        var detail = await GetDataAsync(landlord.Token, $"/api/contracts/{id}");
+        Assert.Equal(120, detail.GetProperty("initialElectricity").GetInt32());
+        Assert.Equal(15, detail.GetProperty("initialWater").GetInt32());
+    }
+
+    [Fact]
     public async Task CitizenImage_RequiresTokenAndOwnership()
     {
         var landlord = await LandlordAsync(1);
@@ -357,12 +421,13 @@ public sealed class ContractApiTests : IDisposable
     }
 
     private async Task<(HttpStatusCode Status, JsonElement Data)> CreateAsync(Landlord landlord, string phone = "0987654321",
-        string citizenId = "079200000001", string email = "khach@test.vn", long? roomId = null, byte[]? image = null)
+        string citizenId = "079200000001", string email = "khach@test.vn", long? roomId = null, byte[]? image = null,
+        string fullName = "Nguyễn Văn Khách")
     {
         using var form = new MultipartFormDataContent
         {
             { new StringContent((roomId ?? landlord.FreeRoomId).ToString()), "roomId" },
-            { new StringContent("Nguyễn Văn Khách"), "fullName" },
+            { new StringContent(fullName), "fullName" },
             { new StringContent(phone), "phone" },
             { new StringContent(email), "email" },
             { new StringContent(citizenId), "citizenId" },
@@ -428,11 +493,13 @@ public sealed class ContractApiTests : IDisposable
         public bool IsConfigured { get; set; } = true;
         public bool Fail { get; set; }
         public string? LastBody { get; private set; }
+        public string? LastRecipient { get; private set; }
 
         public Task SendAsync(string recipient, string subject, string body, CancellationToken cancellationToken)
         {
             if (Fail) throw new InvalidOperationException("SMTP lỗi");
             LastBody = body;
+            LastRecipient = recipient;
             return Task.CompletedTask;
         }
     }
