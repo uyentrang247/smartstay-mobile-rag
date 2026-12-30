@@ -154,7 +154,7 @@ public class RagIngestionTests : IDisposable
 
         // Chủ trọ 2 không xem và không xóa được tài liệu của Chủ trọ 1
         Assert.IsType<NotFoundObjectResult>(landlord2Controller.GetById(payload.Data.Id).Result);
-        Assert.IsType<NotFoundObjectResult>(landlord2Controller.Delete(payload.Data.Id).Result);
+        Assert.IsType<NotFoundObjectResult>((await landlord2Controller.Delete(payload.Data.Id)).Result);
 
         // Chủ trọ 1 nạp lại cùng tiêu đề -> tự tăng lên version 2
         var v2Result = await landlord1Controller.IngestText(new IngestTextRequest

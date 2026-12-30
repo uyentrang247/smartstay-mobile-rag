@@ -55,6 +55,40 @@ public sealed class RedisRagCacheService : IAsyncDisposable
     public static string Key(string kind, long landlordId, string version, string input) =>
         $"rag:{kind}:{landlordId}:{version}:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input)))}";
 
+    public async Task InvalidatePolicyVersionAsync(long landlordId, string version)
+    {
+        if (landlordId <= 0 || version.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-'))
+            return;
+
+        using var budget = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        try
+        {
+            var connection = await _connection.Value.WaitAsync(budget.Token);
+            if (connection?.IsConnected != true) return;
+
+            var database = connection.GetDatabase();
+            foreach (var endpoint in connection.GetEndPoints())
+            {
+                var server = connection.GetServer(endpoint);
+                if (!server.IsConnected || server.IsReplica || !server.Features.Scan) continue;
+
+                foreach (var kind in new[] { "ans", "emb" })
+                {
+                    var pattern = $"rag:{kind}:{landlordId}:{version}:*";
+                    await foreach (var key in server.KeysAsync(database.Database, pattern, pageSize: 128)
+                        .WithCancellation(budget.Token))
+                    {
+                        await database.KeyDeleteAsync(key).WaitAsync(budget.Token);
+                    }
+                }
+            }
+        }
+        catch (Exception ex) when (ex is RedisException or OperationCanceledException or TimeoutException)
+        {
+            _logger.LogDebug("Redis policy cache cleanup incomplete ({ErrorType}).", ex.GetType().Name);
+        }
+    }
+
     private async Task<ConnectionMultiplexer?> ConnectAsync(string? connectionString)
     {
         if (string.IsNullOrWhiteSpace(connectionString)) return null;

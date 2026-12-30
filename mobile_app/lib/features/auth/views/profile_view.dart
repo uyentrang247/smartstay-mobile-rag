@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../../core/session/session_store.dart';
 import '../viewmodels/auth_viewmodel.dart';
 
@@ -15,6 +16,61 @@ class _ProfileViewState extends State<ProfileView> {
   final newPassword = TextEditingController();
   bool _obscureCurrent = true;
   bool _obscureNew = true;
+
+  Future<void> _editProfile(AuthViewModel model) async {
+    var name = model.profile?['fullName'] as String? ?? '';
+    var email = model.profile?['email'] as String? ?? '';
+    final form = GlobalKey<FormState>();
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sửa hồ sơ'),
+        content: Form(
+          key: form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                initialValue: name,
+                decoration: const InputDecoration(labelText: 'Họ tên'),
+                onChanged: (value) => name = value,
+                validator: (value) => (value ?? '').trim().isEmpty
+                    ? 'Vui lòng nhập họ tên.'
+                    : null,
+              ),
+              TextFormField(
+                initialValue: email,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(labelText: 'Email'),
+                onChanged: (value) => email = value,
+                validator: (value) => !(value ?? '').trim().contains('@')
+                    ? 'Vui lòng nhập email hợp lệ.'
+                    : null,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (form.currentState!.validate()) Navigator.pop(context, true);
+            },
+            child: const Text('Lưu'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || save != true) return;
+    final saved = await model.updateProfile(name, email);
+    if (mounted && saved) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Đã cập nhật hồ sơ.')));
+    }
+  }
 
   @override
   void initState() {
@@ -40,8 +96,9 @@ class _ProfileViewState extends State<ProfileView> {
     final primary = theme.colorScheme.primary;
 
     final fullName = '${profile?['fullName'] ?? 'Người dùng'}';
-    final initial =
-        fullName.trim().isNotEmpty ? fullName.trim()[0].toUpperCase() : 'U';
+    final initial = fullName.trim().isNotEmpty
+        ? fullName.trim()[0].toUpperCase()
+        : 'U';
     final roleLabel = session.role == 'LANDLORD' ? 'Chủ trọ' : 'Khách thuê';
 
     return Scaffold(
@@ -58,6 +115,15 @@ class _ProfileViewState extends State<ProfileView> {
           },
         ),
         title: const Text('Hồ sơ cá nhân'),
+        actions: [
+          IconButton(
+            tooltip: 'Sửa hồ sơ',
+            onPressed: model.isLoading || profile == null
+                ? null
+                : () => _editProfile(model),
+            icon: const Icon(Icons.edit_outlined),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
