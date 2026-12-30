@@ -72,6 +72,7 @@ class MonthlyMeterItem {
     this.invoiceStatus,
     this.invoiceTotal,
     required this.canEdit,
+    this.editLockReason,
   });
 
   final int contractId;
@@ -95,6 +96,7 @@ class MonthlyMeterItem {
   final String? invoiceStatus;
   final double? invoiceTotal;
   final bool canEdit;
+  final String? editLockReason;
 
   bool get hasInvoice => invoiceId != null;
   bool get isPaid => invoiceStatus == 'PAID';
@@ -122,6 +124,7 @@ class MonthlyMeterItem {
         invoiceStatus: json['invoiceStatus'] as String?,
         invoiceTotal: (json['invoiceTotal'] as num?)?.toDouble(),
         canEdit: json['canEdit'] as bool? ?? true,
+        editLockReason: json['editLockReason'] as String?,
       );
 }
 

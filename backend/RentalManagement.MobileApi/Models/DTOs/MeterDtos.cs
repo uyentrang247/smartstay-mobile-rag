@@ -30,8 +30,8 @@ public record MonthlyMeterItemDto(
     string? InvoiceCode,
     string? InvoiceStatus,
     decimal? InvoiceTotal,
-    bool CanEdit);
-
+    bool CanEdit,
+    string? EditLockReason = null);
 public record UpsertMeterReadingResult(
     long MeterReadingId,
     long ContractId,
