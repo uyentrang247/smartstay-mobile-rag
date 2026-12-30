@@ -184,10 +184,34 @@ public class RagAskService(
         var guestPrompt = BuildGuestPrompt(request.Question, hostels, availableRooms, topPolicyChunks);
         var llmResult = await llmGenerator.GenerateAsync(GuestSystemPrompt, guestPrompt, cancellationToken);
 
-        var answer = llmResult.Success
-            ? llmResult.Text.Trim()
-            : BuildGuestFallbackSummary(route.NormalizedQuery, hostels, availableRooms, topPolicyChunks);
-        var provider = llmResult.Success ? llmResult.Provider : "GuestDbFallback";
+        string answer;
+        bool isGrounded;
+        string provider;
+        if (llmResult.Success)
+        {
+            var verificationSources = new List<RetrievedChunk>
+            {
+                new(new KnowledgeChunkRecord
+                {
+                    Id = -1,
+                    DocumentTitle = "Dữ liệu khu trọ & phòng trống công khai",
+                    HeadingPath = "Khu trọ & Phòng trống",
+                    Content = guestPrompt
+                }, 1.0)
+            };
+            verificationSources.AddRange(topPolicyChunks.Select(x => x.Chunk));
+
+            var verified = answerVerifier.Verify(llmResult.Text.Trim(), request.Question, verificationSources);
+            answer = verified.FinalAnswer;
+            isGrounded = verified.IsGrounded;
+            provider = llmResult.Provider;
+        }
+        else
+        {
+            answer = BuildGuestFallbackSummary(route.NormalizedQuery, hostels, availableRooms, topPolicyChunks);
+            isGrounded = true;
+            provider = "GuestDbFallback";
+        }
 
         var citations = topPolicyChunks.Select(x => new RagCitationDto
         {
@@ -206,7 +230,7 @@ public class RagAskService(
         {
             Answer = answer,
             Intent = "GuestConsult",
-            IsGrounded = true,
+            IsGrounded = isGrounded,
             CacheHit = false,
             LatencyMs = stopwatch.ElapsedMilliseconds,
             Provider = provider,

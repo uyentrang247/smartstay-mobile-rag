@@ -20,7 +20,8 @@ public class RagEvaluationService(
     QueryRouter queryRouter,
     AnswerVerifier answerVerifier,
     IOptions<RagOptions> ragOptions,
-    ILogger<RagEvaluationService> logger)
+    ILogger<RagEvaluationService> logger,
+    ILlmGenerator? llmGenerator = null)
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -38,7 +39,8 @@ public class RagEvaluationService(
     [
         ChunkStrategies.FixedSize,
         ChunkStrategies.Recursive,
-        ChunkStrategies.StructureAware
+        ChunkStrategies.StructureAware,
+        ChunkStrategies.Agentic
     ];
 
     public string ResolveKnowledgeDir(string? overrideDir = null)
@@ -126,6 +128,7 @@ public class RagEvaluationService(
                         useReranking,
                         topK,
                         totalChunks,
+                        request.UseRealLlm,
                         request.IncludePerQuestionDetails,
                         cancellationToken);
                     response.Runs.Add(report);
@@ -185,6 +188,7 @@ public class RagEvaluationService(
         bool useReranking,
         int topK,
         int totalChunks,
+        bool useRealLlm,
         bool includeDetails,
         CancellationToken cancellationToken)
     {
@@ -221,9 +225,12 @@ public class RagEvaluationService(
                     ? await rerankerService.RerankAsync(route.SearchQuery, candidates, limit: Math.Max(5, topK), threshold: 0.35, cancellationToken)
                     : candidates.Take(Math.Max(5, topK)).ToList();
 
-                // Out-of-scope check: nếu câu hỏi cần từ chối và không có chunk nào thực sự liên quan
-                var hasAnyRelevant = ranked.Any(r => IsChunkRelevant(r.Chunk, item));
-                if (ranked.Count == 0 || (item.ShouldRefuse && !hasAnyRelevant))
+                // Kiểm tra độ phủ bằng chứng thực tế giống RagAskService (KHÔNG nhìn nhãn item.ShouldRefuse để tránh label leakage)
+                var contextTop = ranked.Take(topK).ToList();
+                var insufficientEvidence = contextTop.Count == 0 ||
+                    (route.Intent == QueryIntent.PolicyQa && !EvidenceCoverage.Covers(route.NormalizedQuery, contextTop));
+
+                if (insufficientEvidence)
                 {
                     refused = true;
                     answer = "Nội quy hiện tại chưa đề cập thông tin này. Vui lòng liên hệ chủ trọ.";
@@ -232,8 +239,23 @@ public class RagEvaluationService(
                 else
                 {
                     refused = false;
-                    var contextTop = ranked.Take(topK).ToList();
-                    var candidateAnswer = AnswerVerifier.BuildSafeGroundedSummary(contextTop);
+                    string candidateAnswer;
+                    if (useRealLlm && llmGenerator is not null)
+                    {
+                        var ctxText = string.Join("\n\n", contextTop.Select(c => $"[{c.Chunk.HeadingPath}]\n{c.Chunk.Content}"));
+                        var llmRes = await llmGenerator.GenerateAsync(
+                            "Chỉ trả lời ngắn gọn bằng tiếng Việt dựa trên đúng nội quy được cung cấp, không bịa số liệu.",
+                            $"NỘI QUY:\n{ctxText}\n\nCÂU HỎI: {item.Question}",
+                            cancellationToken);
+                        candidateAnswer = llmRes.Success && !string.IsNullOrWhiteSpace(llmRes.Text)
+                            ? llmRes.Text
+                            : AnswerVerifier.BuildSafeGroundedSummary(contextTop);
+                    }
+                    else
+                    {
+                        candidateAnswer = AnswerVerifier.BuildSafeGroundedSummary(contextTop);
+                    }
+
                     var verified = answerVerifier.Verify(candidateAnswer, item.Question, contextTop);
                     answer = verified.FinalAnswer;
                     isGrounded = verified.IsGrounded;

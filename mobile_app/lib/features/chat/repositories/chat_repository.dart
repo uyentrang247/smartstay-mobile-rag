@@ -60,6 +60,7 @@ class HttpChatRepository implements ChatRepository {
           if (previousQuestion != null && previousQuestion.trim().isNotEmpty)
             'previousQuestion': previousQuestion.trim(),
         },
+        options: Options(receiveTimeout: const Duration(seconds: 120)),
       );
       final data = _unwrapMap(response.data);
       return AskResponse.fromJson(data);

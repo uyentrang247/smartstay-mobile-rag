@@ -31,6 +31,9 @@ public class EvaluationRequest
     /// <summary>Số chunk lấy để đánh giá sinh đáp án (mặc định 4, tối đa 10).</summary>
     public int TopK { get; set; } = 4;
 
+    /// <summary>Nếu true, gọi ILlmGenerator thật để sinh câu trả lời thay vì chỉ dùng bản trích xuất an toàn.</summary>
+    public bool UseRealLlm { get; set; }
+
     public bool IncludePerQuestionDetails { get; set; }
 }
 
