@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/session/session_store.dart';
 import '../repositories/notification_repository.dart';
+import '../viewmodels/notification_viewmodel.dart';
 
 class NotificationBell extends StatefulWidget {
   const NotificationBell({super.key});
@@ -17,7 +18,22 @@ class _NotificationBellState extends State<NotificationBell> {
   late final repository = NotificationRepository(
     ApiClient(context.read<SessionStore>()),
   );
-  late Future<int> unread = repository.unreadCount();
+  late final model = NotificationViewModel(repository);
+  late final AppLifecycleListener lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    lifecycle = AppLifecycleListener(onResume: model.start, onHide: model.stop);
+    model.start();
+  }
+
+  @override
+  void dispose() {
+    lifecycle.dispose();
+    model.dispose();
+    super.dispose();
+  }
 
   Future<void> openNotifications() async {
     final target = await showModalBottomSheet<String>(
@@ -25,27 +41,28 @@ class _NotificationBellState extends State<NotificationBell> {
       builder: (_) => _NotificationList(repository: repository),
     );
     if (!mounted) return;
-    setState(() {
-      unread = repository.unreadCount();
-    });
+    await model.refresh();
+    if (!mounted) return;
     if (target != null) context.push(target);
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<int>(
-    future: unread,
-    builder: (context, snapshot) {
-      final count = snapshot.data ?? 0;
-      return IconButton(
-        tooltip: 'Thông báo',
-        onPressed: openNotifications,
-        icon: Badge.count(
-          count: count,
-          isLabelVisible: count > 0,
-          child: const Icon(Icons.notifications_outlined),
-        ),
-      );
-    },
+  Widget build(BuildContext context) => ChangeNotifierProvider.value(
+    value: model,
+    child: Builder(
+      builder: (context) {
+        final count = context.watch<NotificationViewModel>().unread;
+        return IconButton(
+          tooltip: 'Thông báo',
+          onPressed: openNotifications,
+          icon: Badge.count(
+            count: count,
+            isLabelVisible: count > 0,
+            child: const Icon(Icons.notifications_outlined),
+          ),
+        );
+      },
+    ),
   );
 }
 

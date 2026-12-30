@@ -18,7 +18,8 @@ public class DocumentsController(
     RagVectorStore vectorStore,
     DocumentIngestionService ingestionService,
     IEmbeddingClient embeddingClient,
-    RagResponseCache? responseCache = null) : ControllerBase
+    RagResponseCache? responseCache = null,
+    RedisRagCacheService? redisCache = null) : ControllerBase
 {
     [HttpGet]
     public ActionResult<ApiResponse<List<RagDocumentSummaryDto>>> List([FromQuery] bool includeArchived = false)
@@ -89,6 +90,7 @@ public class DocumentsController(
         CancellationToken cancellationToken)
     {
         var landlordId = ResolveLandlordId();
+        var previousVersion = vectorStore.GetActivePolicyVersion(landlordId);
         var result = await ingestionService.IngestTextAsync(
             landlordId,
             request.Title,
@@ -97,7 +99,7 @@ public class DocumentsController(
             sourceFileName: "manual-input.md",
             chunkStrategy: request.ChunkStrategy,
             cancellationToken: cancellationToken);
-        responseCache?.InvalidateLandlord(landlordId);
+        await InvalidatePolicyCacheAsync(landlordId, previousVersion);
 
         return StatusCode(
             StatusCodes.Status201Created,
@@ -114,6 +116,7 @@ public class DocumentsController(
             return BadRequest(ApiResponse<IngestDocumentResponse>.Fail("Vui lòng chọn tệp nội quy hợp lệ.", 400));
 
         var landlordId = ResolveLandlordId();
+        var previousVersion = vectorStore.GetActivePolicyVersion(landlordId);
         await using var stream = form.File.OpenReadStream();
         var result = await ingestionService.IngestFileAsync(
             landlordId,
@@ -123,7 +126,7 @@ public class DocumentsController(
             form.Category,
             form.ChunkStrategy,
             cancellationToken);
-        responseCache?.InvalidateLandlord(landlordId);
+        await InvalidatePolicyCacheAsync(landlordId, previousVersion);
 
         return StatusCode(
             StatusCodes.Status201Created,
@@ -131,16 +134,25 @@ public class DocumentsController(
     }
 
     [HttpDelete("{id:long}")]
-    public ActionResult<ApiResponse<object>> Delete(long id)
+    public async Task<ActionResult<ApiResponse<object>>> Delete(long id)
     {
         var landlordId = ResolveLandlordId();
+        var previousVersion = vectorStore.GetActivePolicyVersion(landlordId);
         var deleted = vectorStore.DeleteDocument(landlordId, id);
         if (!deleted)
             return NotFound(ApiResponse<object>.Fail("Không tìm thấy tài liệu nội quy để xóa.", 404));
 
-        responseCache?.InvalidateLandlord(landlordId);
+        await InvalidatePolicyCacheAsync(landlordId, previousVersion);
 
         return Ok(ApiResponse<object>.Ok(null, "Đã xóa hoàn toàn tài liệu cùng chỉ mục vector & FTS5."));
+    }
+
+    private async Task InvalidatePolicyCacheAsync(long landlordId, string previousVersion)
+    {
+        if (vectorStore.GetActivePolicyVersion(landlordId) == previousVersion) return;
+        responseCache?.InvalidateLandlord(landlordId);
+        if (redisCache is not null)
+            await redisCache.InvalidatePolicyVersionAsync(landlordId, previousVersion);
     }
 
     private long ResolveLandlordId()
