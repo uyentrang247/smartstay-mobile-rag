@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/widgets/empty_state_view.dart';
+import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/loading_view.dart';
 import '../../../core/widgets/room_image_widget.dart';
 import '../../discovery/models/discovery_models.dart';
 import '../../discovery/views/room_detail_view.dart';
@@ -80,8 +83,13 @@ class _RoomManagementViewState extends State<RoomManagementView> {
       body: RefreshIndicator(
         onRefresh: vm.loadAll,
         child: vm.isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : ListView(
+            ? const LoadingView(message: 'Đang tải danh sách phòng...')
+            : (vm.errorMessage != null && vm.hostel == null && vm.rooms.isEmpty)
+                ? ErrorRetryView(
+                    message: vm.errorMessage!,
+                    onRetry: vm.loadAll,
+                  )
+                : ListView(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
                 children: [
                   // Thẻ thông tin khu trọ + đơn giá + nút sửa GPS 1 chạm
@@ -224,25 +232,28 @@ class _RoomManagementViewState extends State<RoomManagementView> {
 
                   if (vm.rooms.isEmpty)
                     const Padding(
-                      padding: EdgeInsets.only(top: 40),
-                      child: Center(child: Text('Chưa có phòng nào. Nhấn nút + để thêm phòng.')),
+                      padding: EdgeInsets.only(top: 24),
+                      child: EmptyStateView(
+                        icon: Icons.meeting_room_outlined,
+                        title: 'Chưa có phòng nào',
+                        message: 'Nhấn nút "Thêm phòng" ở góc dưới để tạo phòng đầu tiên.',
+                      ),
                     )
                   else if (groupedRooms.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(top: 36),
-                      child: Column(
-                        children: [
-                          const Text('Không có phòng nào khớp bộ lọc hiện tại.'),
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            onPressed: () {
-                              _searchCtrl.clear();
-                              vm.clearFilters();
-                            },
-                            icon: const Icon(Icons.filter_alt_off_outlined),
-                            label: const Text('Xóa bộ lọc'),
-                          ),
-                        ],
+                      padding: const EdgeInsets.only(top: 24),
+                      child: EmptyStateView(
+                        icon: Icons.filter_alt_off_outlined,
+                        title: 'Không có phòng phù hợp',
+                        message: 'Không có phòng nào khớp bộ lọc hiện tại.',
+                        action: OutlinedButton.icon(
+                          onPressed: () {
+                            _searchCtrl.clear();
+                            vm.clearFilters();
+                          },
+                          icon: const Icon(Icons.filter_alt_off_outlined),
+                          label: const Text('Xóa bộ lọc'),
+                        ),
                       ),
                     )
                   else
@@ -280,9 +291,12 @@ class _RoomManagementViewState extends State<RoomManagementView> {
                                 ),
                                 title: Row(
                                   children: [
-                                    Text(
-                                      'Phòng ${room.code}',
-                                      style: const TextStyle(fontWeight: FontWeight.bold),
+                                    Flexible(
+                                      child: Text(
+                                        'Phòng ${room.code}',
+                                        style: const TextStyle(fontWeight: FontWeight.bold),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
                                     const SizedBox(width: 8),
                                     _StatusBadge(status: room.status),
