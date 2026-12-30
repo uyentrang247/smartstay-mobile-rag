@@ -23,11 +23,12 @@ public static class EvidenceCoverage
         (new Regex(@"\b(son lai|son tuong|doi mau tuong|son phong)\b", RegexOptions.Compiled), "sontuong"),
         (new Regex(@"\b(lau nam|lau dai|dai han)\b", RegexOptions.Compiled), "launam"),
         (new Regex(@"\b(ho boi|be boi)\b", RegexOptions.Compiled), "hoboi"),
-        (new Regex(@"\b(o to|oto|xe hoi)\b", RegexOptions.Compiled), "oto")
+        (new Regex(@"\b(o to|oto|xe hoi)\b", RegexOptions.Compiled), "oto"),
+        (new Regex(@"\b(xe dap dien|thue xe)\b", RegexOptions.Compiled), "xedapdien")
     ];
 
     private static readonly HashSet<string> MustBeExplicitTerms = new(
-        ["giamphi", "sontuong", "launam", "tho", "hamster", "chim", "ran", "khoan", "dieuhoa", "maylanh", "hoboi", "oto"],
+        ["giamphi", "sontuong", "launam", "tho", "hamster", "chim", "ran", "khoan", "dieuhoa", "maylanh", "hoboi", "oto", "xedapdien"],
         StringComparer.Ordinal);
 
     private static readonly Regex WordRegex = new(@"[a-z0-9]+", RegexOptions.Compiled);
