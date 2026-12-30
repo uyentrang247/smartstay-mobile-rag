@@ -261,12 +261,19 @@ public class RoomService(AppDbContext db, IFileStorageService fileStorage)
         if (hasAnyContract)
             return (false, "Không thể xóa phòng đã từng có hợp đồng.", 409);
 
-        var images = await db.RoomImages.Where(i => i.RoomId == roomId).ToListAsync(ct);
+        var now = DateTime.UtcNow;
+        var images = await db.RoomImages
+            .Where(i => i.RoomId == roomId && !i.IsDeleted)
+            .ToListAsync(ct);
         foreach (var img in images)
+        {
             fileStorage.DeletePublicFile(img.Path);
+            img.IsDeleted = true;
+            img.UpdatedAt = now;
+        }
 
-        db.RoomImages.RemoveRange(images);
-        db.Rooms.Remove(room);
+        room.IsDeleted = true;
+        room.UpdatedAt = now;
         await db.SaveChangesAsync(ct);
 
         return (true, null, 200);
@@ -334,12 +341,13 @@ public class RoomService(AppDbContext db, IFileStorageService fileStorage)
         if (room is null)
             return (false, ownershipError, ownershipStatus);
 
-        var img = await db.RoomImages.FirstOrDefaultAsync(i => i.Id == imageId && i.RoomId == roomId, ct);
+        var img = await db.RoomImages.FirstOrDefaultAsync(i => i.Id == imageId && i.RoomId == roomId && !i.IsDeleted, ct);
         if (img is null)
             return (false, "Không tìm thấy ảnh phòng.", 404);
 
         fileStorage.DeletePublicFile(img.Path);
-        db.RoomImages.Remove(img);
+        img.IsDeleted = true;
+        img.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync(ct);
         return (true, null, 200);
     }

@@ -238,6 +238,13 @@ public class HostelAndRoomServiceTests
         var deleted = await service.DeleteRoomAsync(landlordId, unusedRoom.Id);
         Assert.True(deleted.Ok);
         Assert.Contains("/uploads/rooms/test.jpg", fakeStorage.DeletedPaths);
+
+        // Xác nhận xóa mềm (IsDeleted = true) đồng bộ với HostelService
+        var softDeletedRoom = await db.Rooms.AsNoTracking().FirstOrDefaultAsync(r => r.Id == unusedRoom.Id);
+        Assert.NotNull(softDeletedRoom);
+        Assert.True(softDeletedRoom!.IsDeleted);
+        var visibleRooms = await service.GetMyRoomsAsync(landlordId);
+        Assert.DoesNotContain(visibleRooms, r => r.Id == unusedRoom.Id);
     }
 
     [Fact]
