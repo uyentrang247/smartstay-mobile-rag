@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../core/widgets/room_image_widget.dart';
@@ -8,9 +9,10 @@ import '../models/hostel_management_models.dart';
 import '../viewmodels/hostel_management_viewmodel.dart';
 
 class RoomFormView extends StatefulWidget {
-  const RoomFormView({super.key, this.editingRoom});
+  const RoomFormView({super.key, this.editingRoom, this.imagePicker});
 
   final RoomSummaryModel? editingRoom;
+  final ImagePicker? imagePicker;
 
   @override
   State<RoomFormView> createState() => _RoomFormViewState();
@@ -18,7 +20,7 @@ class RoomFormView extends StatefulWidget {
 
 class _RoomFormViewState extends State<RoomFormView> {
   final _formKey = GlobalKey<FormState>();
-  final _picker = ImagePicker();
+  late final ImagePicker _picker;
   final List<XFile> _pickedImages = [];
 
   late final TextEditingController _codeCtrl;
@@ -32,6 +34,7 @@ class _RoomFormViewState extends State<RoomFormView> {
   @override
   void initState() {
     super.initState();
+    _picker = widget.imagePicker ?? ImagePicker();
     final r = widget.editingRoom;
     _codeCtrl = TextEditingController(text: r?.code ?? '');
     _floorCtrl = TextEditingController(text: (r?.floor ?? 1).toString());
@@ -54,17 +57,51 @@ class _RoomFormViewState extends State<RoomFormView> {
     super.dispose();
   }
 
+  void _showMediaError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _pickMultiFromGallery() async {
-    final files = await _picker.pickMultiImage(imageQuality: 80);
-    if (files.isNotEmpty) {
-      setState(() => _pickedImages.addAll(files));
+    try {
+      final files = await _picker.pickMultiImage(
+        imageQuality: 80,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      );
+      if (!mounted) return;
+      if (files.isNotEmpty) {
+        setState(() => _pickedImages.addAll(files));
+      }
+    } on PlatformException catch (e) {
+      final msg = e.code.toLowerCase().contains('denied')
+          ? 'Bạn chưa cấp quyền Thư viện ảnh. Vui lòng bật quyền trong Cài đặt.'
+          : 'Không thể mở Thư viện ảnh: ${e.message ?? e.code}';
+      _showMediaError(msg);
+    } catch (_) {
+      _showMediaError('Không thể chọn ảnh từ thư viện. Vui lòng thử lại.');
     }
   }
 
   Future<void> _captureFromCamera() async {
-    final file = await _picker.pickImage(source: ImageSource.camera, imageQuality: 80);
-    if (file != null) {
-      setState(() => _pickedImages.add(file));
+    try {
+      final file = await _picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 80,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      );
+      if (!mounted) return;
+      if (file != null) {
+        setState(() => _pickedImages.add(file));
+      }
+    } on PlatformException catch (e) {
+      final msg = e.code.toLowerCase().contains('denied')
+          ? 'Bạn chưa cấp quyền Camera. Vui lòng bật quyền trong Cài đặt.'
+          : 'Không thể mở Camera: ${e.message ?? e.code}';
+      _showMediaError(msg);
+    } catch (_) {
+      _showMediaError('Không thể chụp ảnh. Vui lòng thử lại.');
     }
   }
 
@@ -229,7 +266,11 @@ class _RoomFormViewState extends State<RoomFormView> {
                   child: OutlinedButton.icon(
                     onPressed: _pickMultiFromGallery,
                     icon: const Icon(Icons.photo_library_outlined),
-                    label: const Text('Chọn nhiều ảnh'),
+                    label: const Text(
+                      'Chọn nhiều ảnh',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -237,7 +278,11 @@ class _RoomFormViewState extends State<RoomFormView> {
                   child: OutlinedButton.icon(
                     onPressed: _captureFromCamera,
                     icon: const Icon(Icons.camera_alt_outlined),
-                    label: const Text('Chụp ảnh'),
+                    label: const Text(
+                      'Chụp ảnh',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ],

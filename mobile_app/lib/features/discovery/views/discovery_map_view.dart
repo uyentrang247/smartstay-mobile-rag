@@ -4,6 +4,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/widgets/empty_state_view.dart';
+import '../../../core/widgets/error_retry_view.dart';
 import '../models/discovery_models.dart';
 import '../viewmodels/discovery_viewmodel.dart';
 import 'room_list_view.dart';
@@ -255,21 +257,29 @@ class _DiscoveryMapViewState extends State<DiscoveryMapView> {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const Text('Bán kính:', style: TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(width: 8),
-                  for (final km in [1.0, 3.0, 5.0])
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text('${km.toInt()} km'),
-                        selected: vm.radiusKm == km,
-                        onSelected: (_) async {
-                          await vm.changeRadius(km);
-                          if (mounted) _mapController.move(vm.center, _zoomForRadius(km));
-                        },
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          const Text('Bán kính:', style: TextStyle(fontWeight: FontWeight.w600)),
+                          const SizedBox(width: 8),
+                          for (final km in [1.0, 3.0, 5.0])
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text('${km.toInt()} km'),
+                                selected: vm.radiusKm == km,
+                                onSelected: (_) async {
+                                  await vm.changeRadius(km);
+                                  if (mounted) _mapController.move(vm.center, _zoomForRadius(km));
+                                },
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                  const Spacer(),
+                  ),
                   IconButton(
                     icon: const Icon(Icons.refresh),
                     tooltip: 'Tải lại',
@@ -445,25 +455,15 @@ class _DiscoveryMapViewState extends State<DiscoveryMapView> {
         // Danh sách thẻ nhà trọ xếp từ gần đến xa
         Expanded(
           child: vm.errorMessage != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(vm.errorMessage!, textAlign: TextAlign.center),
-                        const SizedBox(height: 8),
-                        ElevatedButton(
-                          onPressed: vm.reloadNearby,
-                          child: const Text('Thử lại'),
-                        ),
-                      ],
-                    ),
-                  ),
+              ? ErrorRetryView(
+                  message: vm.errorMessage!,
+                  onRetry: vm.reloadNearby,
                 )
               : vm.hostels.isEmpty && !vm.isLoadingMap
-                  ? const Center(
-                      child: Text('Không tìm thấy nhà trọ nào trong bán kính đã chọn.'),
+                  ? const EmptyStateView(
+                      icon: Icons.location_off_outlined,
+                      title: 'Chưa có nhà trọ phù hợp',
+                      message: 'Không tìm thấy nhà trọ nào trong bán kính đã chọn.',
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.all(12),

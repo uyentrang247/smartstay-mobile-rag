@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/loading_view.dart';
 import '../../../core/widgets/room_image_widget.dart';
 import '../viewmodels/discovery_viewmodel.dart';
 
@@ -47,21 +49,12 @@ class _RoomDetailViewState extends State<RoomDetailView> {
     return Scaffold(
       appBar: AppBar(title: Text(room != null ? 'Phòng ${room.code}' : 'Chi tiết phòng')),
       body: vm.isLoadingDetail
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingView(message: 'Đang tải thông tin phòng...')
           : room == null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(vm.errorMessage ?? 'Không tìm thấy thông tin phòng.'),
-                      const SizedBox(height: 8),
-                      ElevatedButton(
-                        onPressed: () =>
-                            context.read<DiscoveryViewModel>().loadRoomDetail(widget.roomId),
-                        child: const Text('Thử lại'),
-                      ),
-                    ],
-                  ),
+              ? ErrorRetryView(
+                  message: vm.errorMessage ?? 'Không tìm thấy thông tin phòng.',
+                  onRetry: () =>
+                      context.read<DiscoveryViewModel>().loadRoomDetail(widget.roomId),
                 )
               : ListView(
                   children: [
@@ -191,12 +184,14 @@ class _RoomDetailViewState extends State<RoomDetailView> {
                                     children: [
                                       Icon(Icons.receipt_long_outlined, size: 18, color: Colors.teal),
                                       SizedBox(width: 6),
-                                      Text(
-                                        'Đơn giá điện, nước & phí dịch vụ',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 15,
-                                          color: Colors.teal,
+                                      Expanded(
+                                        child: Text(
+                                          'Đơn giá điện, nước & phí dịch vụ',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 15,
+                                            color: Colors.teal,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -288,7 +283,11 @@ class _RoomDetailViewState extends State<RoomDetailView> {
                                     mode: LaunchMode.externalApplication,
                                   ),
                                   icon: const Icon(Icons.directions),
-                                  label: const Text('Chỉ đường'),
+                                  label: const Text(
+                                    'Chỉ đường',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -298,7 +297,11 @@ class _RoomDetailViewState extends State<RoomDetailView> {
                                       ? null
                                       : () => launchUrl(Uri.parse('tel:${room.hostelPhone.trim()}')),
                                   icon: const Icon(Icons.phone),
-                                  label: const Text('Gọi chủ trọ'),
+                                  label: const Text(
+                                    'Gọi chủ trọ',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ),
                             ],
