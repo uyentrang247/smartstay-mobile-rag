@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/widgets/empty_state_view.dart';
+import '../../../core/widgets/error_retry_view.dart';
+import '../../../core/widgets/loading_view.dart';
 import '../../../core/widgets/room_image_widget.dart';
 import '../viewmodels/discovery_viewmodel.dart';
 import 'room_detail_view.dart';
@@ -123,24 +126,25 @@ class _RoomListViewState extends State<RoomListView> {
           const Divider(height: 1),
           Expanded(
             child: vm.isLoadingRooms
-                ? const Center(child: CircularProgressIndicator())
-                : vm.rooms.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text('Không có phòng trống phù hợp bộ lọc.'),
-                            if (_hasActiveFilter) ...[
-                              const SizedBox(height: 8),
-                              OutlinedButton(
-                                onPressed: _resetFilters,
-                                child: const Text('Xem tất cả phòng trống'),
-                              ),
-                            ],
-                          ],
-                        ),
+                ? const LoadingView(message: 'Đang tải danh sách phòng...')
+                : vm.errorMessage != null
+                    ? ErrorRetryView(
+                        message: vm.errorMessage!,
+                        onRetry: _applyFilter,
                       )
-                    : RefreshIndicator(
+                    : vm.rooms.isEmpty
+                        ? EmptyStateView(
+                            icon: Icons.meeting_room_outlined,
+                            title: 'Chưa có phòng trống',
+                            message: 'Không có phòng trống phù hợp bộ lọc.',
+                            action: _hasActiveFilter
+                                ? OutlinedButton(
+                                    onPressed: _resetFilters,
+                                    child: const Text('Xem tất cả phòng trống'),
+                                  )
+                                : null,
+                          )
+                        : RefreshIndicator(
                         onRefresh: _applyFilter,
                         child: ListView.builder(
                           padding: const EdgeInsets.all(12),
