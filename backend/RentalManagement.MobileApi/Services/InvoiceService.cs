@@ -68,6 +68,10 @@ public class InvoiceService(
                 Code = FormatInvoiceCode(request.Year, request.Month, nextSeq),
                 Year = request.Year,
                 Month = request.Month,
+                RoomRent = contract.Rent,
+                ElectricityPrice = hostel.ElectricityPrice,
+                WaterPrice = hostel.WaterPrice,
+                ServiceFee = hostel.ServiceFee,
                 Total = total,
                 Status = InvoiceStatuses.Unpaid
             };
@@ -158,6 +162,10 @@ public class InvoiceService(
                     Code = FormatInvoiceCode(request.Year, request.Month, nextSeq++),
                     Year = request.Year,
                     Month = request.Month,
+                    RoomRent = item.Contract.Rent,
+                    ElectricityPrice = hostel.ElectricityPrice,
+                    WaterPrice = hostel.WaterPrice,
+                    ServiceFee = hostel.ServiceFee,
                     Total = total,
                     Status = InvoiceStatuses.Unpaid
                 };
@@ -296,7 +304,7 @@ public class InvoiceService(
 
         if (updatedRows == 0)
             throw new InvalidOperationException("Hóa đơn này đã được xác nhận thanh toán trước đó.");
-
+        db.ChangeTracker.Clear();
         var room = await db.Rooms.AsNoTracking().FirstAsync(r => r.Id == contract.RoomId, ct);
         await TryNotifyAsync(
             contract.TenantId,
@@ -317,10 +325,16 @@ public class InvoiceService(
         var tenant = await db.Users.AsNoTracking().FirstAsync(u => u.Id == contract.TenantId, ct);
         var reading = await db.MeterReadings.AsNoTracking().FirstAsync(m => m.Id == invoice.MeterReadingId, ct);
 
+        var hasSnapshot = invoice.RoomRent > 0 || invoice.ElectricityPrice > 0 || invoice.WaterPrice > 0;
+        var roomRent = hasSnapshot ? invoice.RoomRent : contract.Rent;
+        var elecPrice = hasSnapshot ? invoice.ElectricityPrice : hostel.ElectricityPrice;
+        var waterPrice = hasSnapshot ? invoice.WaterPrice : hostel.WaterPrice;
+        var serviceFee = hasSnapshot ? invoice.ServiceFee : hostel.ServiceFee;
+
         var elecUsage = Math.Max(0, reading.NewElectricity - reading.OldElectricity);
         var waterUsage = Math.Max(0, reading.NewWater - reading.OldWater);
-        var elecAmount = elecUsage * hostel.ElectricityPrice;
-        var waterAmount = waterUsage * hostel.WaterPrice;
+        var elecAmount = elecUsage * elecPrice;
+        var waterAmount = waterUsage * waterPrice;
 
         var bankAccount = vietQrService.GetBankAccount(contract.LandlordId);
         var vietQr = vietQrService.BuildVietQr(bankAccount, invoice.Total, invoice.Code);
@@ -340,15 +354,15 @@ public class InvoiceService(
             reading.OldElectricity,
             reading.NewElectricity,
             elecUsage,
-            hostel.ElectricityPrice,
+            elecPrice,
             elecAmount,
             reading.OldWater,
             reading.NewWater,
             waterUsage,
-            hostel.WaterPrice,
+            waterPrice,
             waterAmount,
-            contract.Rent,
-            hostel.ServiceFee,
+            roomRent,
+            serviceFee,
             invoice.Total,
             invoice.Status,
             invoice.PaidAt,

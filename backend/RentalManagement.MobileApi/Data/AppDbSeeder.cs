@@ -20,6 +20,9 @@ public static class AppDbSeeder
             if (await command.ExecuteScalarAsync(cancellationToken) is null)
                 await db.Database.ExecuteSqlRawAsync(db.Database.GenerateCreateScript(), cancellationToken);
         }
+
+        await EnsureInvoiceSnapshotColumnsAsync(db, cancellationToken);
+
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (!await db.Landmarks.AnyAsync(cancellationToken))
         {
@@ -96,5 +99,33 @@ public static class AppDbSeeder
         }
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+    }
+
+    private static async Task EnsureInvoiceSnapshotColumnsAsync(AppDbContext db, CancellationToken ct)
+    {
+        var conn = db.Database.GetDbConnection();
+        if (conn.State != System.Data.ConnectionState.Open)
+            await conn.OpenAsync(ct);
+
+        var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        await using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = "PRAGMA table_info(Invoices);";
+            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+                existing.Add(reader.GetString(1));
+        }
+
+        if (existing.Count == 0)
+            return;
+
+                if (!existing.Contains("RoomRent"))
+            await db.Database.ExecuteSqlRawAsync("ALTER TABLE Invoices ADD COLUMN RoomRent TEXT NOT NULL DEFAULT '0';", ct);
+        if (!existing.Contains("ElectricityPrice"))
+            await db.Database.ExecuteSqlRawAsync("ALTER TABLE Invoices ADD COLUMN ElectricityPrice TEXT NOT NULL DEFAULT '0';", ct);
+        if (!existing.Contains("WaterPrice"))
+            await db.Database.ExecuteSqlRawAsync("ALTER TABLE Invoices ADD COLUMN WaterPrice TEXT NOT NULL DEFAULT '0';", ct);
+        if (!existing.Contains("ServiceFee"))
+            await db.Database.ExecuteSqlRawAsync("ALTER TABLE Invoices ADD COLUMN ServiceFee TEXT NOT NULL DEFAULT '0';", ct);
     }
 }

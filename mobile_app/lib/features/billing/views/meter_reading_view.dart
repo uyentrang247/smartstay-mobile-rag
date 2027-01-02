@@ -217,9 +217,10 @@ class _MeterReadingViewState extends State<MeterReadingView> {
                         color: const Color(0xFFFFF4E5),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Text(
-                        'Hóa đơn kỳ này đã thanh toán, không thể sửa chỉ số điện nước.',
-                        style: TextStyle(color: Color(0xFF9A3412)),
+                      child: Text(
+                        current.editLockReason ??
+                            'Hóa đơn kỳ này đã thanh toán, không thể sửa chỉ số điện nước.',
+                        style: const TextStyle(color: Color(0xFF9A3412)),
                       ),
                     )
                   else if (current.hasInvoice)

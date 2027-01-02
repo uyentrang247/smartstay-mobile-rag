@@ -26,6 +26,11 @@ class PlatformQrSaverService implements QrSaverService {
     try {
       await Gal.putImageBytes(pngBytes, name: fileName);
     } on GalException catch (e) {
+      if (e.type.name == 'accessDenied') {
+        throw Exception(
+          'Bạn chưa cấp quyền lưu ảnh vào thư viện. Vui lòng bật quyền trong Cài đặt ứng dụng.',
+        );
+      }
       throw Exception('Không thể lưu ảnh QR vào thư viện (${e.type.message}).');
     }
   }

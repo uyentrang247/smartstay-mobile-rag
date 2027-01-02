@@ -93,8 +93,24 @@ public class MeterService(AppDbContext db)
             var oldElec = current?.OldElectricity ?? previous?.NewElectricity ?? 0;
             var oldWater = current?.OldWater ?? previous?.NewWater ?? 0;
 
+            var hasLaterReading = contractReadings.Any(m =>
+                m.Month > 0 && (m.Year > year || (m.Year == year && m.Month > month)));
+
             invoices.TryGetValue(row.Id, out var invoice);
-            var canEdit = invoice is null || invoice.Status != InvoiceStatuses.Paid;
+            var isPaid = invoice is not null && invoice.Status == InvoiceStatuses.Paid;
+            var canEdit = !isPaid && !hasLaterReading;
+            var editLockReason = isPaid
+                ? "Hóa đơn kỳ này đã thanh toán, không thể sửa chỉ số điện nước."
+                : hasLaterReading
+                    ? "Đã ghi chỉ số cho kỳ sau, không thể sửa lại kỳ này để tránh lệch số liệu dây chuyền."
+                    : null;
+
+            var hasSnapshot = invoice is not null &&
+                              (invoice.RoomRent > 0 || invoice.ElectricityPrice > 0 || invoice.WaterPrice > 0);
+            var effectiveRent = hasSnapshot ? invoice!.RoomRent : row.Rent;
+            var effectiveElecPrice = hasSnapshot ? invoice!.ElectricityPrice : hostel.ElectricityPrice;
+            var effectiveWaterPrice = hasSnapshot ? invoice!.WaterPrice : hostel.WaterPrice;
+            var effectiveServiceFee = hasSnapshot ? invoice!.ServiceFee : hostel.ServiceFee;
 
             result.Add(new MonthlyMeterItemDto(
                 row.Id,
@@ -109,15 +125,16 @@ public class MeterService(AppDbContext db)
                 current?.NewElectricity,
                 oldWater,
                 current?.NewWater,
-                row.Rent,
-                hostel.ElectricityPrice,
-                hostel.WaterPrice,
-                hostel.ServiceFee,
+                effectiveRent,
+                effectiveElecPrice,
+                effectiveWaterPrice,
+                effectiveServiceFee,
                 invoice?.Id,
                 invoice?.Code,
                 invoice?.Status,
                 invoice?.Total,
-                canEdit));
+                canEdit,
+                editLockReason));
         }
 
         return result;
@@ -155,6 +172,16 @@ public class MeterService(AppDbContext db)
 
         if (existingInvoice is not null && existingInvoice.Status == InvoiceStatuses.Paid)
             throw new InvalidOperationException("Hóa đơn kỳ này đã thanh toán, không thể sửa chỉ số điện nước.");
+
+        var hasLaterReading = await db.MeterReadings.AsNoTracking()
+            .AnyAsync(
+                m => m.ContractId == contract.Id && !m.IsDeleted && m.Month > 0 &&
+                     (m.Year > request.Year || (m.Year == request.Year && m.Month > request.Month)),
+                ct);
+
+        if (hasLaterReading)
+            throw new InvalidOperationException(
+                "Đã ghi chỉ số cho kỳ sau, không thể sửa lại chỉ số kỳ này để tránh lệch số liệu dây chuyền.");
 
         var existingReading = await db.MeterReadings
             .FirstOrDefaultAsync(
@@ -209,15 +236,22 @@ public class MeterService(AppDbContext db)
 
         await db.SaveChangesAsync(ct);
 
+        var hasSnapshot = existingInvoice is not null &&
+                          (existingInvoice.RoomRent > 0 || existingInvoice.ElectricityPrice > 0 || existingInvoice.WaterPrice > 0);
+        var effectiveRent = hasSnapshot ? existingInvoice!.RoomRent : contract.Rent;
+        var effectiveElecPrice = hasSnapshot ? existingInvoice!.ElectricityPrice : hostel.ElectricityPrice;
+        var effectiveWaterPrice = hasSnapshot ? existingInvoice!.WaterPrice : hostel.WaterPrice;
+        var effectiveServiceFee = hasSnapshot ? existingInvoice!.ServiceFee : hostel.ServiceFee;
+
         var estimatedTotal = CalculateTotal(
-            contract.Rent,
+            effectiveRent,
             oldElec,
             request.NewElectricity,
             oldWater,
             request.NewWater,
-            hostel.ElectricityPrice,
-            hostel.WaterPrice,
-            hostel.ServiceFee);
+            effectiveElecPrice,
+            effectiveWaterPrice,
+            effectiveServiceFee);
 
         var invoiceRecalculated = false;
         long? updatedInvoiceId = null;
@@ -225,6 +259,10 @@ public class MeterService(AppDbContext db)
 
         if (existingInvoice is not null && existingInvoice.Status == InvoiceStatuses.Unpaid)
         {
+            existingInvoice.RoomRent = effectiveRent;
+            existingInvoice.ElectricityPrice = effectiveElecPrice;
+            existingInvoice.WaterPrice = effectiveWaterPrice;
+            existingInvoice.ServiceFee = effectiveServiceFee;
             existingInvoice.Total = estimatedTotal;
             existingInvoice.UpdatedAt = DateTime.UtcNow;
             await db.SaveChangesAsync(ct);
